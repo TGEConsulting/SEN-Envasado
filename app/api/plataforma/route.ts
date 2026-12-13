@@ -6,7 +6,7 @@ import { authorizeSuperadmin, loadEntitlements } from "@/lib/access";
 import { loadPlans } from "@/lib/plans";
 import { loadBilling } from "@/lib/billing";
 import { stripeConfigured } from "@/lib/stripe";
-import { priceLabel, type Period } from "@/lib/plan-format";
+import { priceLabel } from "@/lib/plan-format";
 import { CORE_MODULES, MODULES, isModule } from "@/lib/modules";
 
 const NOT_READY = "Falta aplicar la migración de paquetes (db/migrations/2026-12-13_superadmin_paquetes.sql).";
@@ -50,25 +50,27 @@ export async function PUT(req: Request) {
     if (!/^[a-z0-9_]{2,32}$/.test(code)) return fail("Clave de paquete no válida (minúsculas, números y _).");
     const name = txt(p.name, 60);
     if (!name) return fail("Escribe el nombre del paquete.");
-    let price: number | null = null;
-    if (p.price !== null && p.price !== undefined && String(p.price).trim() !== "") {
-      price = Number(p.price);
-      if (!Number.isFinite(price) || price < 0 || price > 99_999_999 || Math.abs(Math.round(price * 100) - price * 100) > 1e-6) return fail("Precio no válido.");
-    }
-    const period: Period | null = p.period === "mensual" ? "mensual" : p.period === "anual" ? "anual" : null;
-    if (!period) return fail("Periodo no válido.");
+    // Precio vacío = por definir. Cualquier otro valor: pesos con hasta 2 decimales.
+    const money = (v: unknown): number | null | "bad" => {
+      if (v === null || v === undefined || String(v).trim() === "") return null;
+      const n = Number(v);
+      return !Number.isFinite(n) || n < 0 || n > 99_999_999 || Math.abs(Math.round(n * 100) - n * 100) > 1e-6 ? "bad" : n;
+    };
+    const priceMonth = money(p.priceMonth), priceYear = money(p.priceYear);
+    if (priceMonth === "bad") return fail("Precio mensual no válido.");
+    if (priceYear === "bad") return fail("Precio anual no válido.");
     const mods = Array.isArray(p.modules) ? p.modules : [];
     if (!mods.every(isModule)) return fail("Módulo no válido.");
     const modules = [...new Set([...mods, ...CORE_MODULES])];
     const sortOrder = Number.isInteger(Number(p.sortOrder)) ? Number(p.sortOrder) : 0;
     const active = p.active !== false;
     const before = plans.find((x) => x.code === code);
-    const after = { name, price, period, priceNote: txt(p.priceNote, 60) };
+    const after = { name, priceMonth, priceYear, priceNote: txt(p.priceNote, 60) };
     await db.transaction([
-      db`insert into plans (code, name, description, price_mxn, period, price_note, sort_order, active, updated_at)
-         values (${code}, ${name}, ${txt(p.description, 300)}, ${price}, ${period}, ${after.priceNote}, ${sortOrder}, ${active}, now())
-         on conflict (code) do update set name = excluded.name, description = excluded.description, price_mxn = excluded.price_mxn,
-           period = excluded.period, price_note = excluded.price_note, sort_order = excluded.sort_order, active = excluded.active, updated_at = now()`,
+      db`insert into plans (code, name, description, price_month_mxn, price_year_mxn, price_note, sort_order, active, updated_at)
+         values (${code}, ${name}, ${txt(p.description, 300)}, ${priceMonth}, ${priceYear}, ${after.priceNote}, ${sortOrder}, ${active}, now())
+         on conflict (code) do update set name = excluded.name, description = excluded.description, price_month_mxn = excluded.price_month_mxn,
+           price_year_mxn = excluded.price_year_mxn, price_note = excluded.price_note, sort_order = excluded.sort_order, active = excluded.active, updated_at = now()`,
       db`delete from plan_modules where plan_code = ${code}`,
       db`insert into plan_modules (plan_code, module) select ${code}, unnest(${modules}::text[])`,
       log(`Plataforma · Paquete ${name}`,

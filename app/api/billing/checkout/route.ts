@@ -6,6 +6,7 @@ import { authorize } from "@/lib/access";
 import { loadPlans } from "@/lib/plans";
 import { LIVE_STATUSES, loadBilling, saveCustomer } from "@/lib/billing";
 import { ensurePrice, stripe, stripeConfigured } from "@/lib/stripe";
+import { priceOf, type Period } from "@/lib/plan-format";
 
 const baseUrl = (req: Request) => (process.env.APP_URL || new URL(req.url).origin).replace(/\/$/, "");
 
@@ -19,7 +20,9 @@ export async function POST(req: Request) {
   if (!plans || !billing) return fail("Falta aplicar la migración de paquetes.", 409);
   const plan = plans.find((p) => p.code === String(b.planCode ?? ""));
   if (!plan) return fail("Ese paquete no existe.");
-  if (plan.price == null) return fail("Ese paquete aún no tiene precio. Pide una cotización.");
+  const period: Period | null = b.period === "anual" ? "anual" : b.period === "mensual" ? "mensual" : null;
+  if (!period) return fail("Elige pago mensual o anual.");
+  if (priceOf(plan, period) == null) return fail("Ese paquete aún no tiene precio en ese periodo. Pide una cotización.");
   if (billing.subscriptionId && billing.status && LIVE_STATUSES.includes(billing.status))
     return fail("Ya hay una suscripción. Usa «Administrar pago» para cambiarla o cancelarla.", 409);
 
@@ -29,7 +32,7 @@ export async function POST(req: Request) {
     customer = (await st.customers.create({ email: s.email, description: "SEN · Sistema de Envasado" })).id;
     await saveCustomer(db, customer);
   }
-  const price = await ensurePrice(st, plan);
+  const price = await ensurePrice(st, plan, period);
   const tax = process.env.STRIPE_AUTOMATIC_TAX === "1";
   const base = baseUrl(req);
   const session = await st.checkout.sessions.create({

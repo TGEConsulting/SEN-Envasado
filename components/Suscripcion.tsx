@@ -2,7 +2,7 @@
 
 // Suscripción de la instalación: contratar un paquete con Stripe o administrar el pago (Administrador).
 import { useCallback, useEffect, useState } from "react";
-import { priceLabel, type PlanView } from "@/lib/plan-format";
+import { periodLabel, type Period, type PlanView } from "@/lib/plan-format";
 import { MODULES } from "@/lib/modules";
 
 type Billing = { customerId: string | null; subscriptionId: string | null; planCode: string | null; status: string | null; periodEnd: string | null; cancelAtPeriodEnd: boolean };
@@ -20,6 +20,7 @@ export default function Suscripcion() {
   const [data, setData] = useState<Data | null>(null);
   const [msg, setMsg] = useState<{ t: string; bad?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [period, setPeriod] = useState<Period>("mensual");
 
   const load = useCallback(async () => {
     const r = await fetch("/api/billing");
@@ -72,19 +73,26 @@ export default function Suscripcion() {
             </section>
           )}
           {!live && (
+            <div className="seg" style={{ alignSelf: "flex-start" }} role="radiogroup" aria-label="Forma de pago">
+              {([["mensual", "Pago mensual"], ["anual", "Pago anual"]] as [Period, string][]).map(([k, t]) => (
+                <label key={k} className="seg-opt"><input type="radio" name="periodo" checked={period === k} onChange={() => setPeriod(k)} />{t}</label>
+              ))}
+            </div>
+          )}
+          {!live && (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: 16 }}>
               {data.plans.map((p) => (
                 <article key={p.code} className="blueprint" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 8 }}>
                   <h2 style={{ margin: 0, fontSize: 24, color: "#0d4884" }}>{p.name}</h2>
-                  <div style={{ fontWeight: 700, fontSize: 18 }}>{priceLabel(p)}</div>
+                  <div style={{ fontWeight: 700, fontSize: 18 }}>{periodLabel(p, period) ?? "Precio por definir"}</div>
                   {p.description && <p className="muted" style={{ margin: 0, fontSize: 14 }}>{p.description}</p>}
                   <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14 }}>
                     {MODULES.filter((m) => p.modules.includes(m.id)).map((m) => <li key={m.id}>{m.label}</li>)}
                   </ul>
                   <div style={{ marginTop: "auto" }}>
-                    {p.price == null
+                    {periodLabel(p, period) == null
                       ? <span className="muted" style={{ fontSize: 14 }}>Precio por definir: pide una cotización a TGE Consulting.</span>
-                      : <button className="btn btn-primary" disabled={busy} onClick={() => go("/api/billing/checkout", { planCode: p.code })}>Contratar {p.name}</button>}
+                      : <button className="btn btn-primary" disabled={busy} onClick={() => go("/api/billing/checkout", { planCode: p.code, period })}>Contratar {p.name}</button>}
                   </div>
                 </article>
               ))}

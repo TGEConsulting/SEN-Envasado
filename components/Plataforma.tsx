@@ -3,7 +3,7 @@
 // Panel de plataforma (solo superadmin): precios por paquete, módulos por paquete, paquete contratado y ajustes por módulo.
 // La API /api/plataforma rechaza a cualquier otra sesión; esta pantalla solo se muestra al superadmin.
 import { useCallback, useEffect, useState } from "react";
-import { priceLabel, type Period, type PlanView } from "@/lib/plan-format";
+import { priceLabel, type PlanView } from "@/lib/plan-format";
 
 type Mod = { id: string; label: string; desc: string };
 type Data =
@@ -11,10 +11,12 @@ type Data =
   | { configured: true; modules: Mod[]; core: string[]; plans: PlanView[]; current: string | null; overrides: Record<string, boolean>; enabled: string[];
       billing: { customerId: string | null; subscriptionId: string | null; planCode: string | null; status: string | null; periodEnd: string | null; cancelAtPeriodEnd: boolean } | null;
       stripe: boolean };
-type Draft = Omit<PlanView, "price"> & { price: string; isNew?: boolean };
+type Draft = Omit<PlanView, "priceMonth" | "priceYear"> & { priceMonth: string; priceYear: string; isNew?: boolean };
 
 const lab: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: "#0d4884" };
-const toDraft = (p: PlanView): Draft => ({ ...p, price: p.price == null ? "" : String(p.price) });
+const toDraft = (p: PlanView): Draft => ({ ...p, priceMonth: p.priceMonth == null ? "" : String(p.priceMonth), priceYear: p.priceYear == null ? "" : String(p.priceYear) });
+const num = (v: string) => (v.trim() === "" ? null : Number(v));
+const fromDraft = (p: Draft) => ({ ...p, priceMonth: num(p.priceMonth), priceYear: num(p.priceYear) });
 
 export default function Plataforma() {
   const [data, setData] = useState<Data | null>(null);
@@ -59,7 +61,7 @@ export default function Plataforma() {
   const { modules, core, overrides, enabled } = data;
   const setD = (i: number, patch: Partial<Draft>) => setDrafts((d) => d.map((x, k) => (k === i ? { ...x, ...patch } : x)));
   const toggleMod = (i: number, m: string) => setD(i, { modules: drafts[i].modules.includes(m) ? drafts[i].modules.filter((x) => x !== m) : [...drafts[i].modules, m] });
-  const addPlan = () => setDrafts((d) => [...d, { code: "", name: "", description: null, price: "", period: "anual", priceNote: "más IVA",
+  const addPlan = () => setDrafts((d) => [...d, { code: "", name: "", description: null, priceMonth: "", priceYear: "", priceNote: "más IVA",
     sortOrder: d.length + 1, active: true, modules: [...core], isNew: true }]);
 
   return (
@@ -93,16 +95,14 @@ export default function Plataforma() {
       </section>
 
       <h2 style={{ fontSize: 26, color: "#0d4884", margin: "8px 0 0" }}>Paquetes y precios</h2>
-      <p className="muted" style={{ margin: 0 }}>Deja el precio vacío para mostrar «Precio por definir».</p>
+      <p className="muted" style={{ margin: 0 }}>Deja un precio vacío para que ese periodo diga «Precio por definir». El cliente elige pagar al mes o al año.</p>
       {drafts.map((p, i) => (
         <section key={p.isNew ? `new-${i}` : p.code} className="blueprint" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
             {p.isNew && <Field id={`c${i}`} label="Clave (minúsculas)" w="1 1 140px"><input id={`c${i}`} className="input" value={p.code} onChange={(e) => setD(i, { code: e.target.value })} placeholder="p. ej. corporativo" /></Field>}
             <Field id={`n${i}`} label="Nombre" w="1 1 160px"><input id={`n${i}`} className="input" value={p.name} onChange={(e) => setD(i, { name: e.target.value })} /></Field>
-            <Field id={`p${i}`} label="Precio (MXN)" w="1 1 140px"><input id={`p${i}`} className="input" inputMode="decimal" placeholder="Por definir" value={p.price} onChange={(e) => setD(i, { price: e.target.value.replace(/[^\d.]/g, "") })} /></Field>
-            <Field id={`r${i}`} label="Periodo" w="0 1 130px">
-              <select id={`r${i}`} className="input" value={p.period} onChange={(e) => setD(i, { period: e.target.value as Period })}>
-                <option value="anual">al año</option><option value="mensual">al mes</option></select></Field>
+            <Field id={`pm${i}`} label="Precio mensual (MXN)" w="1 1 140px"><input id={`pm${i}`} className="input" inputMode="decimal" placeholder="Por definir" value={p.priceMonth} onChange={(e) => setD(i, { priceMonth: e.target.value.replace(/[^\d.]/g, "") })} /></Field>
+            <Field id={`py${i}`} label="Precio anual (MXN)" w="1 1 140px"><input id={`py${i}`} className="input" inputMode="decimal" placeholder="Por definir" value={p.priceYear} onChange={(e) => setD(i, { priceYear: e.target.value.replace(/[^\d.]/g, "") })} /></Field>
             <Field id={`t${i}`} label="Nota del precio" w="1 1 140px"><input id={`t${i}`} className="input" value={p.priceNote ?? ""} onChange={(e) => setD(i, { priceNote: e.target.value })} placeholder="más IVA" /></Field>
             <Field id={`o${i}`} label="Orden" w="0 1 80px"><input id={`o${i}`} className="input" type="number" value={p.sortOrder} onChange={(e) => setD(i, { sortOrder: Number(e.target.value) })} /></Field>
           </div>
@@ -123,9 +123,9 @@ export default function Plataforma() {
             <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14 }}>
               <input type="checkbox" checked={p.active} onChange={(e) => setD(i, { active: e.target.checked })} style={{ accentColor: "#0d4884", width: 16, height: 16 }} />
               Visible en la página de precios</label>
-            <span className="muted" style={{ fontSize: 14 }}>Se mostrará: <b>{priceLabel({ price: p.price.trim() === "" ? null : Number(p.price), period: p.period, priceNote: p.priceNote })}</b></span>
+            <span className="muted" style={{ fontSize: 14 }}>Se mostrará: <b>{priceLabel(fromDraft(p))}</b></span>
             <button className="btn btn-primary" disabled={busy}
-              onClick={() => put({ action: "plan", plan: { ...p, price: p.price.trim() === "" ? null : Number(p.price) } }, `Paquete ${p.name || p.code} guardado.`)}>
+              onClick={() => put({ action: "plan", plan: fromDraft(p) }, `Paquete ${p.name || p.code} guardado.`)}>
               Guardar paquete</button>
           </div>
         </section>

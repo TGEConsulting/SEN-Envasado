@@ -1,6 +1,6 @@
 // Cliente de Stripe y catálogo de paquetes en Stripe. La llave vive solo en variables de entorno.
 import Stripe from "stripe";
-import type { PlanView } from "./plan-format";
+import { priceOf, type Period, type PlanView } from "./plan-format";
 
 export const stripeConfigured = () => !!process.env.STRIPE_SECRET_KEY;
 
@@ -19,12 +19,13 @@ export const idOf = (x: string | { id: string } | null | undefined) => (x == nul
 
 const isCode = (e: unknown, code: string) => (e as { code?: string } | null)?.code === code;
 
-// Precio vigente del paquete en Stripe. Si el superadmin cambió el monto o el periodo se crea un precio nuevo
-// (los precios de Stripe no se editan) y se archivan los anteriores; las suscripciones existentes no cambian solas.
-export async function ensurePrice(st: Stripe, plan: PlanView): Promise<string> {
-  if (plan.price == null) throw new Error("El paquete no tiene precio.");
-  const cents = Math.round(plan.price * 100);
-  const interval = plan.period === "anual" ? "year" : "month";
+// Precio vigente del paquete en Stripe para el periodo elegido (mensual o anual). Si el superadmin cambió el monto se crea
+// un precio nuevo (los precios de Stripe no se editan) y se archiva el anterior del mismo periodo; las suscripciones existentes no cambian solas.
+export async function ensurePrice(st: Stripe, plan: PlanView, period: Period): Promise<string> {
+  const amount = priceOf(plan, period);
+  if (amount == null) throw new Error("El paquete no tiene precio en ese periodo.");
+  const cents = Math.round(amount * 100);
+  const interval = period === "anual" ? "year" : "month";
   const lookup = `sen_${plan.code}_${interval}_${cents}_mxn`;
   const pid = productId(plan.code);
   const name = `SEN ${plan.name}`;
@@ -48,6 +49,6 @@ export async function ensurePrice(st: Stripe, plan: PlanView): Promise<string> {
     priceId = p.id;
   }
   const others = await st.prices.list({ product: pid, active: true, limit: 100 });
-  for (const o of others.data) if (o.id !== priceId) await st.prices.update(o.id, { active: false });
+  for (const o of others.data) if (o.id !== priceId && o.recurring?.interval === interval) await st.prices.update(o.id, { active: false });
   return priceId;
 }

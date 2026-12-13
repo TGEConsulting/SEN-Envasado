@@ -11,13 +11,13 @@ create table if not exists superadmins (
   note       text
 );
 
--- Paquetes con su precio por escrito. price_mxn vacío = "Precio por definir".
+-- Paquetes con su precio por escrito, mensual y anual (el cliente elige). Precio vacío = "Precio por definir".
 create table if not exists plans (
   code        text primary key check (code ~ '^[a-z0-9_]{2,32}$'),
   name        text not null check (length(name) between 1 and 60),
   description text,
-  price_mxn   numeric(12,2) check (price_mxn is null or price_mxn >= 0),
-  period      text not null default 'anual' check (period in ('mensual','anual')),
+  price_month_mxn numeric(12,2) check (price_month_mxn is null or price_month_mxn >= 0),
+  price_year_mxn  numeric(12,2) check (price_year_mxn is null or price_year_mxn >= 0),
   price_note  text,
   sort_order  integer not null default 0,
   active      boolean not null default true,
@@ -47,11 +47,12 @@ create table if not exists module_overrides (
   updated_by bigint references users(id) on delete set null
 );
 
--- Paquetes propuestos, sin monto (el superadmin escribe el precio desde Plataforma).
-insert into plans (code, name, description, price_mxn, period, price_note, sort_order) values
-  ('basico',      'Básico',      'Captura por máquina, programas y tablero del día.',                    null, 'anual', 'más IVA', 1),
-  ('profesional', 'Profesional', 'Todo lo de Básico, más focos, tendencia, reportes y bitácora.',        null, 'anual', 'más IVA', 2),
-  ('empresarial', 'Empresarial', 'Todo lo de Profesional, más importación del programa desde Excel.',    null, 'anual', 'más IVA', 3)
+-- Paquetes con los precios aprobados por Edgar el 13 dic 2026 (MXN más IVA; el año vale 10 meses).
+-- Son valores iniciales: el superadmin los cambia desde Plataforma.
+insert into plans (code, name, description, price_month_mxn, price_year_mxn, price_note, sort_order) values
+  ('basico',      'Básico',      'Captura por máquina, programas y tablero del día.',                 1990.00, 19900.00, 'más IVA', 1),
+  ('profesional', 'Profesional', 'Todo lo de Básico, más focos, tendencia, reportes y bitácora.',     3990.00, 39900.00, 'más IVA', 2),
+  ('empresarial', 'Empresarial', 'Todo lo de Profesional, más importación del programa desde Excel.', 6990.00, 69900.00, 'más IVA', 3)
 on conflict (code) do nothing;
 
 insert into plan_modules (plan_code, module)
