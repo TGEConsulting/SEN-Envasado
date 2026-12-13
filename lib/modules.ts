@@ -29,7 +29,7 @@ export const CORE_MODULES: ModuleId[] = ["usuarios", "configuracion"];
 export const TAB_MODULE: Record<TabId, ModuleId | null> = {
   tablero: "tablero", ent: "envasado", ter: "envasado", mol: "envasado", mk: "envasado", embo: "envasado", vac: "envasado",
   cap: "captura", datos: "datos", focos: "focos", tend: "tendencia", rep: "reportes", bit: "bitacora",
-  config: "configuracion", users: "usuarios", plat: null,
+  config: "configuracion", users: "usuarios", pago: null, plat: null,
 };
 
 export const BLOCKED_MSG = "Esta sección no está incluida en el paquete contratado.";

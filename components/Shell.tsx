@@ -16,9 +16,10 @@ import Reportes from "./Reportes";
 import Focos from "./Focos";
 import Tendencia from "./Tendencia";
 import Plataforma from "./Plataforma";
+import Suscripcion from "./Suscripcion";
 
-const ORDER = ["tablero", "focos", "tend", "env", "ent", "cap", "datos", "rep", "bit", "config", "users", "plat"] as const;
-const GROUP: Record<string, number> = { tablero: 1, focos: 1, tend: 1, env: 2, ent: 2, cap: 3, datos: 3, rep: 3, bit: 3, config: 3, users: 3, plat: 4 };
+const ORDER = ["tablero", "focos", "tend", "env", "ent", "cap", "datos", "rep", "bit", "config", "users", "pago", "plat"] as const;
+const GROUP: Record<string, number> = { tablero: 1, focos: 1, tend: 1, env: 2, ent: 2, cap: 3, datos: 3, rep: 3, bit: 3, config: 3, users: 3, pago: 4, plat: 4 };
 
 // allowed: pestañas que el servidor ya filtró por rol y por paquete (las rutas de la API vuelven a revisarlo).
 export default function Shell({ role, meId, allowed, superadmin, planName, canImport }: {
@@ -29,6 +30,8 @@ export default function Shell({ role, meId, allowed, superadmin, planName, canIm
   const [days, setDays] = useState<string[]>([]);
   const [mode, setMode] = useState<Mode>("dia");
   useEffect(() => {
+    // Al volver de Stripe (?pago=ok|cancelado) se abre la pestaña de Suscripción.
+    if (new URLSearchParams(window.location.search).has("pago")) setTab("pago");
     fetch("/api/days").then((r) => (r.ok ? r.json() : null)).then((j) => { if (j) { setDays(j.days); setDay(j.days[j.days.length - 1]); } });
   }, []);
 
@@ -130,6 +133,8 @@ export default function Shell({ role, meId, allowed, superadmin, planName, canIm
             <Bitacora />
           ) : tab === "users" ? (
             <Users meId={meId} superadmin={superadmin} />
+          ) : tab === "pago" ? (
+            <Suscripcion />
           ) : tab === "plat" ? (
             <Plataforma />
           ) : (

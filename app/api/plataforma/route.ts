@@ -4,6 +4,8 @@ import { sql } from "@/lib/db";
 import { body, fail } from "@/lib/http";
 import { authorizeSuperadmin, loadEntitlements } from "@/lib/access";
 import { loadPlans } from "@/lib/plans";
+import { loadBilling } from "@/lib/billing";
+import { stripeConfigured } from "@/lib/stripe";
 import { priceLabel, type Period } from "@/lib/plan-format";
 import { CORE_MODULES, MODULES, isModule } from "@/lib/modules";
 
@@ -16,16 +18,18 @@ export async function GET() {
   const db = sql();
   const plans = await loadPlans(db);
   if (!plans) return NextResponse.json({ configured: false, message: NOT_READY, modules: MODULES, core: CORE_MODULES });
-  const [sub, ovr, ent] = await Promise.all([
+  const [sub, ovr, ent, billing] = await Promise.all([
     db`select plan_code from subscription`,
     db`select module, enabled from module_overrides`,
     loadEntitlements(db),
+    loadBilling(db),
   ]);
   return NextResponse.json({
     configured: true, modules: MODULES, core: CORE_MODULES, plans,
     current: sub[0]?.plan_code ?? null,
     overrides: Object.fromEntries(ovr.map((o) => [o.module, o.enabled === true])),
     enabled: ent.enabled,
+    billing, stripe: stripeConfigured(),
   });
 }
 

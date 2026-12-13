@@ -64,3 +64,22 @@ select p, m from (values
 ) as v(p, m)
 where not exists (select 1 from plan_modules pm where pm.plan_code = v.p)
 on conflict do nothing;
+
+-- Cobro con Stripe (suscripción por paquete). Una sola fila: la suscripción de esta instalación.
+create table if not exists billing (
+  id                     boolean primary key default true check (id),
+  stripe_customer_id     text unique,
+  stripe_subscription_id text,
+  plan_code              text references plans(code) on delete set null,
+  status                 text,
+  current_period_end     timestamptz,
+  cancel_at_period_end   boolean not null default false,
+  updated_at             timestamptz not null default now()
+);
+
+-- Eventos de Stripe ya procesados (para no aplicar dos veces el mismo).
+create table if not exists stripe_events (
+  id          text primary key,
+  type        text not null,
+  received_at timestamptz not null default now()
+);

@@ -8,7 +8,9 @@ import { priceLabel, type Period, type PlanView } from "@/lib/plan-format";
 type Mod = { id: string; label: string; desc: string };
 type Data =
   | { configured: false; message: string }
-  | { configured: true; modules: Mod[]; core: string[]; plans: PlanView[]; current: string | null; overrides: Record<string, boolean>; enabled: string[] };
+  | { configured: true; modules: Mod[]; core: string[]; plans: PlanView[]; current: string | null; overrides: Record<string, boolean>; enabled: string[];
+      billing: { customerId: string | null; subscriptionId: string | null; planCode: string | null; status: string | null; periodEnd: string | null; cancelAtPeriodEnd: boolean } | null;
+      stripe: boolean };
 type Draft = Omit<PlanView, "price"> & { price: string; isNew?: boolean };
 
 const lab: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: "#0d4884" };
@@ -75,6 +77,19 @@ export default function Plataforma() {
         </div>
         <button className="btn btn-primary" disabled={busy || current === (data.current ?? "")}
           onClick={() => put({ action: "subscription", planCode: current || null }, "Paquete de la instalación actualizado.")}>Guardar paquete</button>
+      </section>
+
+      <section className="blueprint" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={lab}>Cobro con Stripe</div>
+        {!data.stripe ? <div className="muted">Sin configurar: faltan las llaves de Stripe en las variables de entorno.</div>
+          : !data.billing?.subscriptionId ? <div className="muted">Configurado. Esta instalación aún no tiene una suscripción pagada.</div>
+          : <div>
+              Suscripción <b>{data.billing.status}</b> · paquete {data.plans.find((p) => p.code === data.billing?.planCode)?.name ?? data.billing.planCode ?? "—"}
+              {data.billing.periodEnd && <> · {data.billing.cancelAtPeriodEnd ? "termina" : "siguiente cobro"} {new Date(data.billing.periodEnd).toLocaleDateString("es-MX")}</>}
+              {data.billing.status && !["active", "trialing"].includes(data.billing.status) &&
+                <div style={{ color: "#9a0022", fontSize: 14, marginTop: 4 }}>El pago no está al corriente. Los módulos no se apagan solos: decide aquí si cambias el paquete.</div>}
+            </div>}
+        <div className="muted" style={{ fontSize: 13 }}>El cobro usa el precio vigente de cada paquete. Cambiar un precio no modifica suscripciones ya pagadas.</div>
       </section>
 
       <h2 style={{ fontSize: 26, color: "#0d4884", margin: "8px 0 0" }}>Paquetes y precios</h2>
