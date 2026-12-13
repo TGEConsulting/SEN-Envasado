@@ -3,7 +3,7 @@
 export type Role = "Dirección" | "Gerencia" | "Planeador" | "Administrador" | "Supervisor" | "Operador";
 export type TabId =
   | "tablero" | "ent" | "ter" | "mol" | "mk" | "embo" | "vac" | "cap" | "datos"
-  | "focos" | "tend" | "rep" | "bit" | "config" | "users";
+  | "focos" | "tend" | "rep" | "bit" | "config" | "users" | "plat";
 
 export const ROLES: Record<Role, TabId[]> = {
   Dirección: ["tablero", "tend", "focos", "rep", "bit"],
@@ -27,6 +27,7 @@ export const TAB_LABEL: Record<TabId, string> = {
   tablero: "Tablero", ent: "Entregas PT", ter: "Multivac", mol: "Tecnovac", mk: "Termo MK",
   embo: "Embolsado", vac: "Polar", cap: "Empaque", datos: "Datos", bit: "Bitácora",
   users: "Usuarios", rep: "Reportes", config: "Configuración", focos: "Focos", tend: "Tendencia",
+  plat: "Plataforma",
 };
 
 export const MACHINE_TABS: TabId[] = ["ter", "mol", "mk", "embo", "vac"];

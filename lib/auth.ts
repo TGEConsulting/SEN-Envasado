@@ -40,9 +40,14 @@ export const hashCode = (email: string, code: string) =>
   createHash("sha256").update(`${secret()}:${email}:${code}`).digest("hex");
 
 // ── sesión ──
-export type Session = { uid: number; email: string; role: Role };
+// superadmin: persona de TGE que administra la plataforma (paquetes, precios y módulos). Se da de alta solo por script
+// (scripts/grant-superadmin.mjs); ninguna pantalla ni API lo otorga. Dentro de la instalación actúa como Administrador.
+export type Session = { uid: number; email: string; role: Role; superadmin: boolean };
 
-export async function startSession(s: Session) {
+// Postgres 42P01: la tabla no existe (migración de paquetes aún no aplicada).
+export const missingTable = (e: unknown) => (e as { code?: string } | null)?.code === "42P01";
+
+export async function startSession(s: Omit<Session, "superadmin">) {
   const payload = b64(JSON.stringify({ ...s, exp: Math.floor(Date.now() / 1000) + MAX_AGE }));
   (await cookies()).set(COOKIE, `${payload}.${sig(payload)}`, {
     httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: MAX_AGE,
@@ -62,8 +67,17 @@ export async function getSession(): Promise<Session | null> {
   try {
     const p = JSON.parse(Buffer.from(payload, "base64url").toString());
     if (!p.exp || p.exp < Date.now() / 1000) return null;
-    const rows = await sql()`select id, email, role from users where id = ${p.uid} and status = 'activo'`;
+    const db = sql();
+    let rows;
+    try {
+      rows = await db`select u.id, u.email, u.role, exists (select 1 from superadmins sa where sa.user_id = u.id) as superadmin
+                      from users u where u.id = ${p.uid} and u.status = 'activo'`;
+    } catch (e) {
+      if (!missingTable(e)) throw e;
+      rows = await db`select id, email, role, false as superadmin from users where id = ${p.uid} and status = 'activo'`;
+    }
     if (!rows[0]) return null;
-    return { uid: Number(rows[0].id), email: rows[0].email, role: rows[0].role as Role };
+    const superadmin = rows[0].superadmin === true;
+    return { uid: Number(rows[0].id), email: rows[0].email, role: (superadmin ? "Administrador" : rows[0].role) as Role, superadmin };
   } catch { return null; }
 }

@@ -11,7 +11,7 @@ const lab: React.CSSProperties = { fontSize: 12, color: "var(--color-neutral-700
 const today = () => new Date().toISOString().slice(0, 10);
 const shortDay = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("es-MX", { day: "2-digit", month: "short", timeZone: "UTC" });
 
-export default function Datos({ role }: { role: string }) {
+export default function Datos({ role, canImport = true }: { role: string; canImport?: boolean }) {
   const programs = role !== "Supervisor"; // el supervisor solo captura lo entregado
   const [view, setView] = useState<View>(programs ? "empaque" : "entregado");
   const kind: Kind = view === "entregas" ? "entregas" : "empaque";
@@ -115,8 +115,8 @@ export default function Datos({ role }: { role: string }) {
         <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14, paddingBottom: 8, cursor: "pointer" }}>
           <input type="checkbox" checked={hideZero} onChange={(e) => setHideZero(e.target.checked)} style={{ accentColor: "#0d4884", width: 16, height: 16 }} />Ocultar sin cantidad</label>
         {canEdit && <>
-          <label className="btn btn-secondary" style={{ cursor: busy ? "wait" : "pointer" }}>Importar Excel
-            <input type="file" accept=".xlsx" hidden disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) importFile(f); }} /></label>
+          {canImport && <label className="btn btn-secondary" style={{ cursor: busy ? "wait" : "pointer" }}>Importar Excel
+            <input type="file" accept=".xlsx" hidden disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) importFile(f); }} /></label>}
           <button className="btn btn-primary" disabled={busy || !changed.length} onClick={save}>Guardar</button>
         </>}
       </div>

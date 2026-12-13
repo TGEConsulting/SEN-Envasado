@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Shell from "@/components/Shell";
 import { getSession } from "@/lib/auth";
+import { allowedTabs, loadEntitlements } from "@/lib/access";
 
 export const metadata = { title: "SEN · Tablero" };
 export const dynamic = "force-dynamic";
@@ -8,5 +9,9 @@ export const dynamic = "force-dynamic";
 export default async function AppPage() {
   const s = await getSession();
   if (!s) redirect("/login");
-  return <Shell role={s.role} meId={s.uid} />;
+  const ent = await loadEntitlements();
+  return (
+    <Shell role={s.role} meId={s.uid} superadmin={s.superadmin} planName={ent.plan?.name ?? null}
+      allowed={allowedTabs(s, ent.enabled)} canImport={s.superadmin || ent.enabled.includes("importacion")} />
+  );
 }

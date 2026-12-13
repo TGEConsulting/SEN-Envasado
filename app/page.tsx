@@ -21,7 +21,10 @@ export default function Landing() {
             <img src="/logo-color.png" alt="La Quinta" style={{ height: 56, width: "auto" }} />
             <span style={{ fontFamily: "var(--font-heading)", fontWeight: 800, fontSize: 30, color: "#0d4884" }}>SEN</span>
           </div>
-          <Link className="btn btn-primary" href="/login">Ingresar</Link>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <Link className="btn btn-secondary" href="/planes">Paquetes y precios</Link>
+            <Link className="btn btn-primary" href="/login">Ingresar</Link>
+          </div>
         </header>
 
         <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))", gap: 28, alignItems: "center", padding: "0 28px 28px" }}>

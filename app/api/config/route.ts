@@ -1,21 +1,21 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { body, fail } from "@/lib/http";
-import { getSession } from "@/lib/auth";
+import { authorize } from "@/lib/access";
 import { diffConfig, parseConfig } from "@/lib/config";
 import { loadConfig } from "@/lib/config-db";
 
 const CAN_EDIT = ["Gerencia", "Administrador"];
 
 export async function GET() {
-  const s = await getSession();
-  if (!s || !CAN_EDIT.includes(s.role)) return fail("No autorizado.", 403);
+  const s = await authorize(CAN_EDIT, "configuracion");
+  if (s instanceof Response) return s;
   return NextResponse.json({ config: await loadConfig() });
 }
 
 export async function PUT(req: Request) {
-  const s = await getSession();
-  if (!s || !CAN_EDIT.includes(s.role)) return fail("No autorizado.", 403);
+  const s = await authorize(CAN_EDIT, "configuracion");
+  if (s instanceof Response) return s;
   const b = await body(req);
   const parsed = parseConfig(b.config);
   if (!parsed.ok) return fail(parsed.msg);
