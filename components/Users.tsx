@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { ROLES, ROLE_LABEL, type Role } from "@/lib/domain";
 
-type U = { id: number; email: string; role: string; status: "invitado" | "activo" };
+type U = { id: number; email: string; role: string; status: "invitado" | "activo"; superadmin?: boolean };
 const lab: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: "#0d4884" };
 
-export default function Users({ meId }: { meId: number }) {
+export default function Users({ meId, superadmin = false }: { meId: number; superadmin?: boolean }) {
   const [users, setUsers] = useState<U[]>([]);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("Operador");
@@ -59,9 +59,9 @@ export default function Users({ meId }: { meId: number }) {
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
-                <td>{u.email}</td><td>{u.role}</td>
+                <td>{u.email}</td><td>{u.superadmin ? "Superadmin (soporte TGE)" : u.role}</td>
                 <td><span className="chip" style={{ background: u.status === "activo" ? "#e8f5d6" : "#fff2cc", color: u.status === "activo" ? "#2f5f0b" : "#7a5200" }}>{u.status === "activo" ? "Activo" : "Invitado"}</span></td>
-                <td style={{ textAlign: "right" }}>{u.id !== meId && <button className="btn btn-secondary btn-sm" onClick={() => remove(u)}>Quitar</button>}</td>
+                <td style={{ textAlign: "right" }}>{u.id !== meId && (superadmin || !u.superadmin) && <button className="btn btn-secondary btn-sm" onClick={() => remove(u)}>Quitar</button>}</td>
               </tr>
             ))}
           </tbody>

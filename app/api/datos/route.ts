@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { body, fail } from "@/lib/http";
-import { getSession } from "@/lib/auth";
+import { authorize } from "@/lib/access";
 import { PROCESSES } from "@/lib/domain";
 import { applyChanges, type Change, type Kind, type ProcessChange } from "@/lib/datos";
 
@@ -11,8 +11,8 @@ const isDay = (d: unknown): d is string => typeof d === "string" && /^\d{4}-\d{2
 const isKind = (k: unknown): k is Kind => k === "empaque" || k === "entregas";
 
 export async function GET(req: Request) {
-  const s = await getSession();
-  if (!s || !CAN_VIEW.includes(s.role)) return fail("No autorizado.", 403);
+  const s = await authorize(CAN_VIEW, "datos");
+  if (s instanceof Response) return s;
   const u = new URL(req.url), day = u.searchParams.get("day"), kind = u.searchParams.get("kind");
   if (!isDay(day) || !isKind(kind)) return fail("Fecha o programa no válidos.");
   const db = sql();
@@ -28,8 +28,8 @@ export async function GET(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  const s = await getSession();
-  if (!s || !CAN_EDIT.includes(s.role)) return fail("No autorizado.", 403);
+  const s = await authorize(CAN_EDIT, "datos");
+  if (s instanceof Response) return s;
   const b = await body(req);
   if (!isDay(b.day) || !isKind(b.kind)) return fail("Fecha o programa no válidos.");
   const reason = String(b.reason ?? "").trim().slice(0, 300);

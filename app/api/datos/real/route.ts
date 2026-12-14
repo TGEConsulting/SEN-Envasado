@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { body, fail } from "@/lib/http";
-import { getSession } from "@/lib/auth";
+import { authorize } from "@/lib/access";
 import { loadCatalog } from "@/lib/periodo-db";
 
 const CAN_VIEW = ["Gerencia", "Supervisor", "Planeador", "Administrador"];
@@ -10,8 +10,8 @@ const isDay = (d: unknown): d is string => typeof d === "string" && /^\d{4}-\d{2
 
 // Real del día por artículo (TOTAL EMPAQUE, TOTAL ENTREGAS CR100 e inventario) contra el programa.
 export async function GET(req: Request) {
-  const s = await getSession();
-  if (!s || !CAN_VIEW.includes(s.role)) return fail("No autorizado.", 403);
+  const s = await authorize(CAN_VIEW, "datos");
+  if (s instanceof Response) return s;
   const day = new URL(req.url).searchParams.get("day");
   if (!isDay(day)) return fail("Fecha no válida.");
   const db = sql();
@@ -35,8 +35,8 @@ export async function GET(req: Request) {
 
 type Edit = { id: number; realE?: number | null; realG?: number | null; inv?: number | null };
 export async function PUT(req: Request) {
-  const s = await getSession();
-  if (!s || !CAN_EDIT.includes(s.role)) return fail("No autorizado.", 403);
+  const s = await authorize(CAN_EDIT, "datos");
+  if (s instanceof Response) return s;
   const b = await body(req);
   if (!isDay(b.day)) return fail("Fecha no válida.");
   const day = b.day, edits = Array.isArray(b.rows) ? (b.rows as Edit[]) : [];

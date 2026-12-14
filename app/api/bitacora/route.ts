@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { fail } from "@/lib/http";
-import { getSession } from "@/lib/auth";
+import { authorize } from "@/lib/access";
 
 const CAN_VIEW = ["Dirección", "Gerencia", "Administrador"];
 
 export async function GET(req: Request) {
-  const s = await getSession();
-  if (!s || !CAN_VIEW.includes(s.role)) return fail("No autorizado.", 403);
+  const s = await authorize(CAN_VIEW, "bitacora");
+  if (s instanceof Response) return s;
   const u = new URL(req.url);
   const q = (u.searchParams.get("q") ?? "").trim().slice(0, 80);
   const limit = Math.min(Math.max(parseInt(u.searchParams.get("limit") ?? "200", 10) || 200, 1), 1000);

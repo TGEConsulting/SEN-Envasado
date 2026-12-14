@@ -1,22 +1,29 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { body, fail } from "@/lib/http";
-import { getSession, normEmail, validEmail } from "@/lib/auth";
+import { missingTable, normEmail, validEmail } from "@/lib/auth";
+import { authorize } from "@/lib/access";
 import { ROLES } from "@/lib/domain";
 
-async function admin() {
-  const s = await getSession();
-  return s?.role === "Administrador" ? s : null;
+const admin = () => authorize(["Administrador"], "usuarios");
+
+// Ids de superadmins (vacío si la migración de paquetes aún no se aplica).
+async function superadminIds(db: ReturnType<typeof sql>) {
+  try { return new Set((await db`select user_id from superadmins`).map((r) => Number(r.user_id))); }
+  catch (e) { if (missingTable(e)) return new Set<number>(); throw e; }
 }
 
 export async function GET() {
-  if (!(await admin())) return fail("No autorizado.", 403);
-  const rows = await sql()`select id, email, role, status from users order by created_at`;
-  return NextResponse.json({ users: rows });
+  const s = await admin();
+  if (s instanceof Response) return s;
+  const db = sql();
+  const [rows, supers] = await Promise.all([db`select id, email, role, status from users order by created_at`, superadminIds(db)]);
+  return NextResponse.json({ users: rows.map((u) => ({ ...u, superadmin: supers.has(Number(u.id)) })) });
 }
 
 export async function POST(req: Request) {
-  if (!(await admin())) return fail("No autorizado.", 403);
+  const s = await admin();
+  if (s instanceof Response) return s;
   const b = await body(req);
   const email = normEmail(b.email), role = String(b.role ?? "");
   if (!validEmail(email)) return fail("Escribe un correo válido.");
@@ -27,10 +34,13 @@ export async function POST(req: Request) {
 
 export async function DELETE(req: Request) {
   const s = await admin();
-  if (!s) return fail("No autorizado.", 403);
+  if (s instanceof Response) return s;
   const id = Number(new URL(req.url).searchParams.get("id"));
   if (!Number.isInteger(id)) return fail("Usuario no válido.");
   if (id === s.uid) return fail("No puedes quitarte a ti mismo.");
-  await sql()`delete from users where id = ${id}`;
+  const db = sql();
+  // Un administrador del cliente no puede quitar al superadmin de la plataforma.
+  if (!s.superadmin && (await superadminIds(db)).has(id)) return fail("Esa cuenta es de soporte de la plataforma y no se puede quitar.", 403);
+  await db`delete from users where id = ${id}`;
   return NextResponse.json({ ok: true });
 }

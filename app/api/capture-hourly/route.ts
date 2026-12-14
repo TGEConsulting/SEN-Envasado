@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { body, fail } from "@/lib/http";
-import { getSession } from "@/lib/auth";
+import { authorize } from "@/lib/access";
 import { loadConfig } from "@/lib/config-db";
 import { HOURLY_PRODUCTS, HOUR_STARTS, emptyProducts, type HRow } from "@/lib/multivac";
 
@@ -13,8 +13,8 @@ const toTime = (s: unknown) => (/^\d{2}:\d{2}$/.test(String(s ?? "")) ? String(s
 const str = (v: unknown, max = 120) => String(v ?? "").slice(0, max);
 
 export async function GET(req: Request) {
-  const s = await getSession();
-  if (!s || !CAN_CAPTURE.includes(s.role)) return fail("No autorizado.", 403);
+  const s = await authorize(CAN_CAPTURE, "captura");
+  if (s instanceof Response) return s;
   const day = new URL(req.url).searchParams.get("day");
   if (!isDay(day)) return fail("Fecha no válida.");
   const db = sql();
@@ -37,8 +37,8 @@ export async function GET(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  const s = await getSession();
-  if (!s || !CAN_CAPTURE.includes(s.role)) return fail("No autorizado.", 403);
+  const s = await authorize(CAN_CAPTURE, "captura");
+  if (s instanceof Response) return s;
   const b = await body(req);
   if (!isDay(b.day)) return fail("Fecha no válida.");
   const day = b.day, team = Number(b.team) === 2 ? 2 : 1, sign = b.sign === true, db = sql();

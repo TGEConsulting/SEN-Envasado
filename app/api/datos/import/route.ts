@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { fail } from "@/lib/http";
-import { getSession } from "@/lib/auth";
+import { authorize } from "@/lib/access";
 import { parseProgram } from "@/lib/program-import";
 import { applyImport } from "@/lib/datos";
 
@@ -10,8 +10,8 @@ export const maxDuration = 60;
 // Importa el libro «Programa de empaque y entregas»: programa, real, inventario y datos del artículo.
 // ?dry=1 solo calcula el resumen de cambios.
 export async function POST(req: Request) {
-  const s = await getSession();
-  if (!s || !["Planeador", "Administrador"].includes(s.role)) return fail("No autorizado.", 403);
+  const s = await authorize(["Planeador", "Administrador"], "importacion");
+  if (s instanceof Response) return s;
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File)) return fail("Adjunta un archivo .xlsx.");
