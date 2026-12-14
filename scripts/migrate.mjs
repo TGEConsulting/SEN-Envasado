@@ -9,7 +9,7 @@ if (!url) { console.warn("[migrate] Sin DATABASE_URL: se omite la migración.");
 const sql = neon(url);
 const file = process.argv[2] ? new URL(process.argv[2], `file://${process.cwd()}/`) : new URL("../db/schema.sql", import.meta.url);
 const statements = readFileSync(file, "utf8")
-  .replace(/^--.*$/gm, "")
+  .replace(/--[^\n]*/g, "") // comentarios, también al final de línea (el esquema no usa "--" dentro de cadenas)
   .split(/;\s*(?:\n|$)/).map((s) => s.trim()).filter(Boolean);
 for (const s of statements) await sql.query(s);
 console.log(`[migrate] ${file.pathname.split("/").pop()} aplicado (${statements.length} sentencias).`);

@@ -7,7 +7,7 @@ export type ModuleId =
 
 export const MODULES: { id: ModuleId; label: string; desc: string }[] = [
   { id: "captura", label: "Captura de empaque", desc: "Captura por batch y por hora en cada máquina." },
-  { id: "datos", label: "Programas y entregas", desc: "Programa de empaque, de entregas y lo entregado a embarques." },
+  { id: "datos", label: "Programas y entregas", desc: "Programa de empaque y de entregas, y real del día (empaque, entregas e inventario)." },
   { id: "importacion", label: "Importar programa desde Excel", desc: "Carga del programa semanal desde un archivo .xlsx." },
   { id: "tablero", label: "Tablero", desc: "Tablero del día y mensual con semáforo." },
   { id: "envasado", label: "Detalle por máquina", desc: "Detalle de Entregas PT y de cada máquina de envasado." },
