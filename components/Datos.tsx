@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PROCESSES, n0 } from "@/lib/domain";
 import RealDia from "./RealDia";
+import Aviso, { type Msg } from "./Aviso";
 
 type Kind = "empaque" | "entregas";
 type View = Kind | "entregado";
 type Row = { id: number; description: string; process: string; qty: number };
-const lab: React.CSSProperties = { fontSize: 12, color: "var(--color-neutral-700)" };
 const today = () => new Date().toISOString().slice(0, 10);
 const shortDay = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("es-MX", { day: "2-digit", month: "short", timeZone: "UTC" });
 
@@ -24,7 +24,8 @@ export default function Datos({ role, canImport = true }: { role: string; canImp
   const [q, setQ] = useState("");
   const [pf, setPf] = useState("all");
   const [hideZero, setHideZero] = useState(true);
-  const [msg, setMsg] = useState<{ t: string; bad?: boolean } | null>(null);
+  const [msg, setMsg] = useState<Msg>(null);
+  const [reasonMissing, setReasonMissing] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -34,7 +35,7 @@ export default function Datos({ role, canImport = true }: { role: string; canImp
     const j = await r.json();
     setOrig(j.rows); setDays(j.days); setCanEdit(j.canEdit);
     setEdit(Object.fromEntries(j.rows.map((x: Row) => [x.id, { qty: String(x.qty), process: x.process }])));
-    setReason("");
+    setReason(""); setReasonMissing(false);
   }, [day, kind, view]);
   useEffect(() => { load(); }, [load]);
 
@@ -54,16 +55,22 @@ export default function Datos({ role, canImport = true }: { role: string; canImp
 
   async function save() {
     setMsg(null);
-    if (!reason.trim()) return setMsg({ t: "Escribe el motivo del cambio.", bad: true });
+    if (!reason.trim()) {
+      setReasonMissing(true);
+      document.getElementById("d-motivo")?.focus();
+      return setMsg({ t: "Escribe el motivo del cambio para guardar.", bad: true });
+    }
     for (const o of changed) { const v = Number(edit[o.id].qty); if (!Number.isInteger(v) || v < 0) return setMsg({ t: `Cantidad no válida en el artículo ${o.id}.`, bad: true }); }
     setBusy(true);
     try {
       const r = await fetch("/api/datos", { method: "PUT", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ day, kind, reason, rows: changed.map((o) => ({ id: o.id, qty: Number(edit[o.id].qty), process: edit[o.id].process })) }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) return setMsg({ t: j.error ?? "No se pudo guardar.", bad: true });
-      setMsg({ t: `Guardado: ${j.changes} cambios de cantidad y ${j.processes} de proceso.` });
+      if (!r.ok) return setMsg({ t: j.error ?? "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.", bad: true });
       await load();
+      setMsg({ t: `Guardado el programa del ${shortDay(day)}: ${j.changes} cambios de cantidad y ${j.processes} de proceso.` });
+    } catch {
+      setMsg({ t: "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.", bad: true });
     } finally { setBusy(false); }
   }
 
@@ -74,8 +81,10 @@ export default function Datos({ role, canImport = true }: { role: string; canImp
       const r = await fetch("/api/datos/import", { method: "POST", body: fd });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) return setMsg({ t: [j.error ?? "No se pudo importar.", ...(j.problems ?? [])].join(" "), bad: true });
-      setMsg({ t: `Importados ${j.days.length} días: ${j.programChanges} cambios de programa, ${j.realChanges} de real y ${j.invChanges} de inventario${j.newArticles.length ? `; artículos nuevos: ${j.newArticles.join(", ")}` : ""}.` });
       await load();
+      setMsg({ t: `Importados ${j.days.length} días: ${j.programChanges} cambios de programa, ${j.realChanges} de real y ${j.invChanges} de inventario${j.newArticles.length ? `; artículos nuevos: ${j.newArticles.join(", ")}` : ""}.` });
+    } catch {
+      setMsg({ t: "No se pudo importar el archivo. Revisa tu conexión e inténtalo de nuevo.", bad: true });
     } finally { setBusy(false); }
   }
 
@@ -84,9 +93,9 @@ export default function Datos({ role, canImport = true }: { role: string; canImp
 
   return (
     <>
-      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 12 }}>
-        <div><div className="kicker">Entradas de datos</div><h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.05 }}>{title}</h1></div>
-        <div className="seg">
+      <div className="page-head">
+        <div><div className="kicker">Entradas de datos</div><h1 className="page-title">{title}</h1></div>
+        <div className="seg" role="radiogroup" aria-label="Vista de datos">
           {([["empaque", "Prog. empaque"], ["entregas", "Prog. entregas"], ["entregado", "Real del día"]] as [View, string][])
             .filter(([k]) => programs || k === "entregado")
             .map(([k, t]) => (
@@ -96,65 +105,66 @@ export default function Datos({ role, canImport = true }: { role: string; canImp
       </div>
 
       {view === "entregado" ? <RealDia day={day} onDay={setDay} /> : <>
-      {msg && <div role="status" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: msg.bad ? "#fde3e8" : "#e8f5d6", color: msg.bad ? "#9a0022" : "#2f5f0b" }}>{msg.t}</div>}
+      <Aviso msg={msg} />
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}><label htmlFor="d-fecha" style={lab}>Fecha del programa</label>
-          <input id="d-fecha" className="input" type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} style={{ width: "auto" }} /></div>
+      <div className="filters">
+        <div className="stack-4"><label htmlFor="d-fecha" className="label">Fecha del programa<span className="req" aria-hidden="true">*</span></label>
+          <input id="d-fecha" className="input w-auto" type="date" required value={day} onChange={(e) => e.target.value && setDay(e.target.value)} /></div>
         {changed.length > 0 && (
-          <div style={{ flex: 1, minWidth: 220, display: "flex", flexDirection: "column", gap: 4 }}>
-            <label htmlFor="d-motivo" style={lab}>Motivo del cambio · {changed.length} sin guardar (obligatorio)</label>
-            <input id="d-motivo" className="input" placeholder="Ej. cambio de prioridad por pedido urgente" value={reason} onChange={(e) => setReason(e.target.value)} />
+          <div className="stack-4 grow-220">
+            <label htmlFor="d-motivo" className="label">Motivo del cambio<span className="req" aria-hidden="true">*</span> · {changed.length} sin guardar</label>
+            <input id="d-motivo" className="input" placeholder="Ej. cambio de prioridad por pedido urgente" value={reason}
+              onChange={(e) => { setReason(e.target.value); setReasonMissing(false); }}
+              required aria-invalid={reasonMissing || undefined} aria-describedby={reasonMissing ? "d-motivo-err" : undefined} />
+            {reasonMissing && <p id="d-motivo-err" className="field-error">Escribe el motivo del cambio para guardar.</p>}
           </div>
         )}
-        <div style={{ flex: 1, minWidth: 200, display: "flex", flexDirection: "column", gap: 4 }}><label htmlFor="d-q" style={lab}>Buscar artículo</label>
+        <div className="stack-4 grow-200"><label htmlFor="d-q" className="label">Buscar artículo</label>
           <input id="d-q" className="input" placeholder="Número o descripción" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}><label htmlFor="d-pf" style={lab}>Proceso</label>
-          <select id="d-pf" className="input" style={{ width: "auto" }} value={pf} onChange={(e) => setPf(e.target.value)}>
+        <div className="stack-4"><label htmlFor="d-pf" className="label">Proceso</label>
+          <select id="d-pf" className="input w-auto" value={pf} onChange={(e) => setPf(e.target.value)}>
             <option value="all">Todos</option>{PROCESSES.map((p) => <option key={p}>{p}</option>)}</select></div>
-        <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14, paddingBottom: 8, cursor: "pointer" }}>
-          <input type="checkbox" checked={hideZero} onChange={(e) => setHideZero(e.target.checked)} style={{ accentColor: "#0d4884", width: 16, height: 16 }} />Ocultar sin cantidad</label>
+        <label className="check">
+          <input type="checkbox" checked={hideZero} onChange={(e) => setHideZero(e.target.checked)} />Ocultar sin cantidad</label>
         {canEdit && <>
-          {canImport && <label className="btn btn-secondary" style={{ cursor: busy ? "wait" : "pointer" }}>Importar Excel
+          {canImport && <label className="btn btn-secondary btn-file" aria-busy={busy || undefined}>Importar Excel
             <input type="file" accept=".xlsx" hidden disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) importFile(f); }} /></label>}
           <button className="btn btn-primary" disabled={busy || !changed.length} onClick={save}>Guardar</button>
         </>}
       </div>
 
       {days.length > 0 && (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", fontSize: 13 }} className="muted">
+        <div className="muted day-pills" role="group" aria-label="Días con programa">
           Días con programa:
           {days.map((d) => (
-            <button key={d} onClick={() => setDay(d)} aria-pressed={d === day}
-              style={{ cursor: "pointer", font: "inherit", fontSize: 13, padding: "3px 10px", borderRadius: 999, border: "1px solid #9fc6e8",
-                background: d === day ? "#0d4884" : "#f6faff", color: d === day ? "#fff" : "#0d4884" }}>{shortDay(d)}</button>
+            <button key={d} className="day-pill" onClick={() => setDay(d)} aria-pressed={d === day}>{shortDay(d)}</button>
           ))}
         </div>
       )}
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,180px),1fr))", gap: 16 }}>
+      <div className="kpi-grid kpi-grid-180">
         {[["Total programado", n0(total) + " pzs."], ["Artículos con programa", String(withProg)], ["Cambios sin guardar", String(changed.length)]].map(([a, b]) => (
-          <div key={a} className="blueprint" style={{ padding: 14 }}>
-            <div className="muted" style={{ fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase" }}>{a}</div>
-            <div style={{ fontFamily: "var(--font-heading)", fontWeight: 600, fontSize: 34, lineHeight: 1.1 }}>{b}</div>
+          <div key={a} className="blueprint kpi">
+            <div className="muted kpi-label">{a}</div>
+            <div className="kpi-value kpi-value-34">{b}</div>
           </div>
         ))}
       </div>
 
-      <div className="blueprint" style={{ padding: 16, overflowX: "auto" }}>
-        <div className="card-title" style={{ fontSize: 19 }}>{title} · {shortDay(day)}</div>
-        <table className="table" style={{ minWidth: 520, marginTop: 8 }}>
-          <thead><tr><th>Número de artículo</th><th>Descripción del artículo</th><th>Proceso</th><th style={{ textAlign: "right" }}>Cantidad</th></tr></thead>
+      <div className="blueprint pad-16 scroll-x">
+        <div className="card-title card-title-sm">{title} · {shortDay(day)}</div>
+        <table className="table table-prog">
+          <thead><tr><th>Número de artículo</th><th>Descripción del artículo</th><th>Proceso</th><th className="num">Cantidad</th></tr></thead>
           <tbody>
             {shown.map((o) => {
               const e = edit[o.id], dirty = Number(e.qty || 0) !== o.qty || e.process !== o.process;
               return (
-                <tr key={o.id} style={{ background: dirty ? "#fff2cc" : undefined }}>
+                <tr key={o.id} className={dirty ? "row-dirty" : undefined}>
                   <td>{o.id}</td>
-                  <td>{o.description}{dirty && <span style={{ display: "block", fontSize: 12, color: "var(--color-accent-700)" }}>Antes: {n0(o.qty)}{e.process !== o.process ? ` · ${o.process}` : ""}</span>}</td>
-                  <td><select className="input" style={{ width: "auto", padding: "2px 6px", minHeight: 28 }} value={e.process} disabled={!canEdit}
+                  <td>{o.description}{dirty && <span className="was">Antes: {n0(o.qty)}{e.process !== o.process ? ` · ${o.process}` : ""}</span>}</td>
+                  <td><select className="input input-sm" value={e.process} disabled={!canEdit}
                     onChange={(ev) => setE(o.id, "process", ev.target.value)} aria-label={`proceso ${o.id}`}>{PROCESSES.map((p) => <option key={p}>{p}</option>)}</select></td>
-                  <td style={{ textAlign: "right" }}><input className="input" inputMode="numeric" style={{ width: 96, padding: "4px 6px", minHeight: 30, textAlign: "right" }}
+                  <td className="num"><input className="input input-qty" inputMode="numeric"
                     value={e.qty} disabled={!canEdit} onChange={(ev) => setE(o.id, "qty", ev.target.value.replace(/[^\d]/g, ""))} aria-label={`cantidad ${o.id}`} /></td>
                 </tr>
               );
