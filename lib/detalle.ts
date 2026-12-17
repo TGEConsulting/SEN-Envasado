@@ -47,7 +47,7 @@ export async function loadDetalle(db: Db, tab: string, day: string, days: string
   const raws = await loadRaw(db, all);
   const sum = Object.fromEntries(all.map((d) => [d, summarizeDay(raws[d], cfg)]));
   const S = sum[day], raw = raws[day];
-  const kpi = (label: string, val: string, sub: string, bar = "var(--color-accent)"): Kpi => ({ label, val, sub, bar });
+  const kpi = (label: string, val: string, sub: string, bar = "var(--tge-color-primary)"): Kpi => ({ label, val, sub, bar });
 
   // ── máquinas por batch ──
   if (BATCH_TAB[tab]) {

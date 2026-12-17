@@ -12,9 +12,9 @@ export async function buildWorkbook(reports: ReportData[]): Promise<Buffer> {
     used.add(name.toLowerCase());
     const ws = wb.addWorksheet(name);
     ws.getCell("A1").value = r.name; ws.getCell("A1").font = { bold: true, size: 14 };
-    ws.getCell("A2").value = r.sub; ws.getCell("A2").font = { color: { argb: "FF4F5B6D" } };
+    ws.getCell("A2").value = r.sub; ws.getCell("A2").font = { color: { argb: "FF475569" } };
     const head = ws.getRow(4);
-    r.head.forEach((h, i) => { const c = head.getCell(i + 1); c.value = h; c.font = { bold: true, color: { argb: "FF0D4884" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE6F0FA" } }; });
+    r.head.forEach((h, i) => { const c = head.getCell(i + 1); c.value = h; c.font = { bold: true, color: { argb: "FF003A71" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE6EEF7" } }; });
     r.rows.forEach((row) => ws.addRow(row));
     ws.views = [{ state: "frozen", ySplit: 4 }];
     const widths = r.head.map((h) => h.length);
@@ -23,7 +23,7 @@ export async function buildWorkbook(reports: ReportData[]): Promise<Buffer> {
       ws.addRow([]);
       const t = ws.addRow([sec.title]); t.getCell(1).font = { bold: true, size: 12 };
       const hr = ws.addRow(sec.head);
-      hr.eachCell((c) => { c.font = { bold: true, color: { argb: "FF0D4884" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE6F0FA" } }; });
+      hr.eachCell((c) => { c.font = { bold: true, color: { argb: "FF003A71" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE6EEF7" } }; });
       sec.rows.forEach((row) => ws.addRow(row));
       sec.head.forEach((h, i) => { widths[i] = Math.max(widths[i] ?? 0, h.length); });
       sec.rows.slice(0, 200).forEach((row) => row.forEach((v, i) => { widths[i] = Math.max(widths[i] ?? 0, String(v ?? "").length); }));
