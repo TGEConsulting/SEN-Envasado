@@ -11,8 +11,8 @@ async function post(url: string, data: unknown) {
   const j = await res.json().catch(() => ({}));
   return { ok: res.ok, j };
 }
-const label: React.CSSProperties = { fontSize: 14, fontWeight: 600, color: "#0d4884" };
-const h1: React.CSSProperties = { margin: 0, fontSize: 44, lineHeight: 1.05, color: "#0d4884" };
+const label: React.CSSProperties = { fontSize: 14, fontWeight: 600, color: "var(--tge-color-primary)" };
+const h1: React.CSSProperties = { margin: 0, fontSize: 44, lineHeight: 1.05, color: "var(--tge-color-primary)" };
 const rules = (pw: string) => [
   { ok: pw.length >= 8, t: "Al menos 8 caracteres" },
   { ok: /[A-Za-z]/.test(pw), t: "Una letra" },
@@ -55,11 +55,11 @@ export default function LoginForm() {
     r.ok ? go() : setErr(r.j.error ?? "No se pudo crear la cuenta.");
   });
 
-  const Err = () => err ? <div role="alert" style={{ padding: 12, fontSize: 14, background: "#fde3e8", color: "#9a0022", borderRadius: 10 }}>{err}</div> : null;
+  const Err = () => err ? <div role="alert" style={{ padding: 12, fontSize: 14, background: "var(--tge-color-danger-soft)", color: "var(--tge-color-danger)", borderRadius: 10 }}>{err}</div> : null;
   const tabBtn = (m: Mode, text: string) => (
     <button type="button" onClick={() => switchMode(m)} aria-pressed={mode === m}
       style={{ cursor: "pointer", flex: 1, font: "inherit", fontSize: 15, fontWeight: 600, padding: "12px 8px", border: 0,
-        background: mode === m ? "#0d4884" : "#fff", color: mode === m ? "#fff" : "#0d4884" }}>{text}</button>
+        background: mode === m ? "var(--tge-color-primary)" : "var(--tge-color-surface)", color: mode === m ? "var(--tge-color-on-primary)" : "var(--tge-color-primary)" }}>{text}</button>
   );
 
   return (
@@ -72,7 +72,7 @@ export default function LoginForm() {
         </header>
         <div style={{ display: "flex", justifyContent: "center", padding: "0 28px 40px" }}>
           <form onSubmit={(e) => e.preventDefault()} style={{ width: 440, maxWidth: "100%", display: "flex", flexDirection: "column", gap: 18 }}>
-            <div style={{ display: "flex", border: "2px solid #0d4884", borderRadius: 12, overflow: "hidden" }}>
+            <div style={{ display: "flex", border: "2px solid var(--tge-color-primary)", borderRadius: 12, overflow: "hidden" }}>
               {tabBtn("signin", "Iniciar sesión")}{tabBtn("activate", "Activar invitación")}
             </div>
 
@@ -109,9 +109,9 @@ export default function LoginForm() {
               <h1 style={h1}>Escribe tu código</h1>
               <p style={{ margin: 0 }}>Si <strong>{email}</strong> tiene una invitación, enviamos un código. Vale por 15 minutos.</p>
               {devCode && (
-                <div style={{ border: "2px dashed #9fc6e8", borderRadius: 14, padding: 14, background: "#f6faff" }}>
+                <div style={{ border: "2px dashed var(--tge-color-text-subtle)", borderRadius: 14, padding: 14, background: "var(--tge-color-primary-soft)" }}>
                   <div className="muted" style={{ fontSize: 12, fontWeight: 600 }}>Solo desarrollo local: correo no configurado</div>
-                  <div style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 34, letterSpacing: ".2em", color: "#0d4884" }}>{devCode}</div>
+                  <div style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 34, letterSpacing: ".2em", color: "var(--tge-color-primary)" }}>{devCode}</div>
                 </div>
               )}
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -140,7 +140,7 @@ export default function LoginForm() {
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 {rules(pw).map((r) => (
-                  <div key={r.t} style={{ fontSize: 14, color: r.ok ? "#2f5f0b" : "var(--color-neutral-700)" }}>
+                  <div key={r.t} style={{ fontSize: 14, color: r.ok ? "var(--tge-color-success)" : "var(--color-neutral-700)" }}>
                     <strong style={{ display: "inline-block", width: 18 }}>{r.ok ? "✓" : "•"}</strong>{r.t}
                   </div>
                 ))}

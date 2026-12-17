@@ -18,14 +18,14 @@ export default function MultivacHoras({ product, onProduct, rows, onChange, lock
   return (
     <>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: "#0d4884" }}>Producto de Multivac · un registro por producto</div>
+        <div style={{ fontSize: 13, fontWeight: 600, color: "var(--tge-color-primary)" }}>Producto de Multivac · un registro por producto</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 8 }}>
           {HOURLY_PRODUCTS.map(([id, label]) => {
             const on = id === product;
             return (
               <button key={id} onClick={() => onProduct(id)} aria-pressed={on}
-                style={{ cursor: "pointer", font: "inherit", textAlign: "left", padding: "10px 14px", border: "2px solid #0d4884", borderRadius: 12,
-                  background: on ? "#0d4884" : "#fff", color: on ? "#fff" : "#0d4884" }}>
+                style={{ cursor: "pointer", font: "inherit", textAlign: "left", padding: "10px 14px", border: "2px solid var(--tge-color-primary)", borderRadius: 12,
+                  background: on ? "var(--tge-color-primary)" : "var(--tge-color-surface)", color: on ? "var(--tge-color-on-primary)" : "var(--tge-color-primary)" }}>
                 <div style={{ fontWeight: 700, fontSize: 16 }}>{label}</div>
                 <div style={{ fontSize: 12, opacity: 0.85 }}>Artículo {id}</div>
               </button>
@@ -37,7 +37,7 @@ export default function MultivacHoras({ product, onProduct, rows, onChange, lock
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,160px),1fr))", gap: 16 }}>
         {r.kpis.map((k) => (
           <div key={k.label} className="blueprint" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 2, overflow: "hidden" }}>
-            <div className="muted" style={{ fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase" }}>{k.label}</div>
+            <div className="muted" style={{ fontSize: 12, letterSpacing: ".08em", textTransform: "uppercase" }}>{k.label}</div>
             <div style={{ fontFamily: "var(--font-heading)", fontWeight: 600, fontSize: 36, lineHeight: 1.05 }}>{k.val}</div>
             <div className="muted" style={{ fontSize: 12 }}>{k.sub}</div>
             <div style={{ height: 3, background: k.bar, margin: "6px -14px -14px" }} />

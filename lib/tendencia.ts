@@ -13,7 +13,7 @@ export type Tendencia = { day: string; labels: string[]; rows: { group: string; 
 
 const none: Cell = { t: "—", bg: "transparent", ink: "var(--color-neutral-700)" };
 const cellS = (v: number | null): Cell => (v == null ? none : { t: pct(v), bg: sem(v).t, ink: sem(v).i });
-const cellN = (v: number | null, f: (x: number) => string): Cell => (v == null ? none : { t: f(v), bg: "#eaf1f8", ink: "var(--color-text)" });
+const cellN = (v: number | null, f: (x: number) => string): Cell => (v == null ? none : { t: f(v), bg: "var(--tge-color-bg)", ink: "var(--color-text)" });
 
 export async function loadTendencia(db: Db, day: string, days: string[]): Promise<Tendencia> {
   const cfg = await loadConfig(db);

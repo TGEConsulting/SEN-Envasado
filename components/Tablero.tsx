@@ -35,7 +35,7 @@ export default function Tablero({ day, mode, onMode, canOpen, onOpen }: { day: s
   if (mode === "mes") return <>{toggle}<TableroMensual day={day} /></>;
   if (mode === "dash") return <>{toggle}<Dashboard day={day} /></>;
 
-  if (err) return <div role="alert" style={{ padding: 12, borderRadius: 10, background: "#fde3e8", color: "#9a0022" }}>{err}</div>;
+  if (err) return <div role="alert" style={{ padding: 12, borderRadius: 10, background: "var(--tge-color-danger-soft)", color: "var(--tge-color-danger)" }}>{err}</div>;
   if (!data) return <div className="muted">Cargando tablero…</div>;
 
   return (
@@ -66,7 +66,7 @@ export default function Tablero({ day, mode, onMode, canOpen, onOpen }: { day: s
               </div>
               <div>
                 {c.lines.map((l) => (
-                  <div key={l.a} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 14, padding: "6px 0", borderTop: "1px solid #e3eaf2" }}>
+                  <div key={l.a} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 14, padding: "6px 0", borderTop: "1px solid var(--tge-color-border)" }}>
                     <span className="muted">{l.a}</span><strong style={{ fontWeight: 600 }}>{l.b}</strong>
                   </div>
                 ))}
@@ -78,12 +78,12 @@ export default function Tablero({ day, mode, onMode, canOpen, onOpen }: { day: s
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))", border: "1px solid var(--color-divider)" }}>
-        <div style={{ padding: "12px 16px", fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 19, color: "#0d4884", display: "flex", alignItems: "center" }}>
+        <div style={{ padding: "12px 16px", fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 19, color: "var(--tge-color-primary)", display: "flex", alignItems: "center" }}>
           Acumulado al corte
         </div>
         {data.month.map((m) => (
           <div key={m.a} style={{ padding: "12px 16px", borderLeft: "1px solid var(--color-divider)" }}>
-            <div className="muted" style={{ fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase" }}>{m.a}</div>
+            <div className="muted" style={{ fontSize: 12, letterSpacing: ".08em", textTransform: "uppercase" }}>{m.a}</div>
             <div style={{ fontFamily: "var(--font-heading)", fontWeight: 600, fontSize: 26 }}>{m.b}</div>
           </div>
         ))}

@@ -29,7 +29,7 @@ export default function Focos({ day }: { day: string }) {
     return n;
   });
 
-  if (err) return <div role="alert" style={{ padding: 12, borderRadius: 10, background: "#fde3e8", color: "#9a0022" }}>{err}</div>;
+  if (err) return <div role="alert" style={{ padding: 12, borderRadius: 10, background: "var(--tge-color-danger-soft)", color: "var(--tge-color-danger)" }}>{err}</div>;
   if (!d) return <div className="muted">Cargando…</div>;
 
   return (
@@ -58,8 +58,8 @@ export default function Focos({ day }: { day: string }) {
       <div className="blueprint" style={{ padding: 18 }}>
         <div className="card-title" style={{ marginBottom: 8 }}>Para la reunión</div>
         {d.checks.map((t, i) => (
-          <label key={i} style={{ display: "flex", gap: 10, alignItems: "center", cursor: "pointer", fontSize: 15, padding: "8px 0", borderTop: "1px solid #e3eaf2" }}>
-            <input type="checkbox" checked={!!done[i]} onChange={() => toggle(i)} style={{ accentColor: "#0d4884", width: 16, height: 16 }} />
+          <label key={i} style={{ display: "flex", gap: 10, alignItems: "center", cursor: "pointer", fontSize: 15, padding: "8px 0", borderTop: "1px solid var(--tge-color-border)" }}>
+            <input type="checkbox" checked={!!done[i]} onChange={() => toggle(i)} style={{ accentColor: "var(--tge-color-primary)", width: 16, height: 16 }} />
             <span style={{ textDecoration: done[i] ? "line-through" : "none" }}>{t}</span>
           </label>
         ))}

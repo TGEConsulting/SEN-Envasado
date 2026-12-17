@@ -13,7 +13,7 @@ type Data =
       stripe: boolean };
 type Draft = Omit<PlanView, "priceMonth" | "priceYear"> & { priceMonth: string; priceYear: string; isNew?: boolean };
 
-const lab: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: "#0d4884" };
+const lab: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: "var(--tge-color-primary)" };
 const toDraft = (p: PlanView): Draft => ({ ...p, priceMonth: p.priceMonth == null ? "" : String(p.priceMonth), priceYear: p.priceYear == null ? "" : String(p.priceYear) });
 const num = (v: string) => (v.trim() === "" ? null : Number(v));
 const fromDraft = (p: Draft) => ({ ...p, priceMonth: num(p.priceMonth), priceYear: num(p.priceYear) });
@@ -46,14 +46,14 @@ export default function Plataforma() {
 
   const head = (
     <div>
-      <div style={{ fontSize: 12, marginBottom: 6, fontWeight: 600, color: "#0b6a9a" }}>Plataforma · solo superadmin</div>
-      <h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.05, color: "#0d4884" }}>Paquetes, precios y módulos</h1>
+      <div style={{ fontSize: 12, marginBottom: 6, fontWeight: 600, color: "var(--tge-color-primary)" }}>Plataforma · solo superadmin</div>
+      <h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.05, color: "var(--tge-color-primary)" }}>Paquetes, precios y módulos</h1>
       <p className="muted" style={{ margin: "6px 0 0" }}>
         Lo que se apaga aquí también se bloquea en el servidor. Página pública de precios: <a href="/planes" target="_blank">/planes</a>.
       </p>
     </div>
   );
-  const status = msg && <div role="status" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: msg.bad ? "#fde3e8" : "#e8f5d6", color: msg.bad ? "#9a0022" : "#2f5f0b" }}>{msg.t}</div>;
+  const status = msg && <div role="status" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: msg.bad ? "var(--tge-color-danger-soft)" : "var(--tge-color-success-soft)", color: msg.bad ? "var(--tge-color-danger)" : "var(--tge-color-success)" }}>{msg.t}</div>;
 
   if (!data) return <>{head}{status ?? <div className="muted">Cargando…</div>}</>;
   if (!data.configured) return <>{head}{status}<div className="blueprint" style={{ padding: 20 }}>{data.message}</div></>;
@@ -89,12 +89,12 @@ export default function Plataforma() {
               Suscripción <b>{data.billing.status}</b> · paquete {data.plans.find((p) => p.code === data.billing?.planCode)?.name ?? data.billing.planCode ?? "—"}
               {data.billing.periodEnd && <> · {data.billing.cancelAtPeriodEnd ? "termina" : "siguiente cobro"} {new Date(data.billing.periodEnd).toLocaleDateString("es-MX")}</>}
               {data.billing.status && !["active", "trialing"].includes(data.billing.status) &&
-                <div style={{ color: "#9a0022", fontSize: 14, marginTop: 4 }}>El pago no está al corriente. Los módulos no se apagan solos: decide aquí si cambias el paquete.</div>}
+                <div style={{ color: "var(--tge-color-danger)", fontSize: 14, marginTop: 4 }}>El pago no está al corriente. Los módulos no se apagan solos: decide aquí si cambias el paquete.</div>}
             </div>}
         <div className="muted" style={{ fontSize: 13 }}>El cobro usa el precio vigente de cada paquete. Cambiar un precio no modifica suscripciones ya pagadas.</div>
       </section>
 
-      <h2 style={{ fontSize: 26, color: "#0d4884", margin: "8px 0 0" }}>Paquetes y precios</h2>
+      <h2 style={{ fontSize: 26, color: "var(--tge-color-primary)", margin: "8px 0 0" }}>Paquetes y precios</h2>
       <p className="muted" style={{ margin: 0 }}>Deja un precio vacío para que ese periodo diga «Precio por definir». El cliente elige pagar al mes o al año.</p>
       {drafts.map((p, i) => (
         <section key={p.isNew ? `new-${i}` : p.code} className="blueprint" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 12 }}>
@@ -113,7 +113,7 @@ export default function Plataforma() {
               {modules.map((m) => (
                 <label key={m.id} title={m.desc} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14, cursor: core.includes(m.id) ? "default" : "pointer" }}>
                   <input type="checkbox" checked={core.includes(m.id) || p.modules.includes(m.id)} disabled={core.includes(m.id)}
-                    onChange={() => toggleMod(i, m.id)} style={{ accentColor: "#0d4884", width: 16, height: 16 }} />
+                    onChange={() => toggleMod(i, m.id)} style={{ accentColor: "var(--tge-color-primary)", width: 16, height: 16 }} />
                   {m.label}{core.includes(m.id) ? " (siempre)" : ""}
                 </label>
               ))}
@@ -121,7 +121,7 @@ export default function Plataforma() {
           </fieldset>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
             <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14 }}>
-              <input type="checkbox" checked={p.active} onChange={(e) => setD(i, { active: e.target.checked })} style={{ accentColor: "#0d4884", width: 16, height: 16 }} />
+              <input type="checkbox" checked={p.active} onChange={(e) => setD(i, { active: e.target.checked })} style={{ accentColor: "var(--tge-color-primary)", width: 16, height: 16 }} />
               Visible en la página de precios</label>
             <span className="muted" style={{ fontSize: 14 }}>Se mostrará: <b>{priceLabel(fromDraft(p))}</b></span>
             <button className="btn btn-primary" disabled={busy}
@@ -132,7 +132,7 @@ export default function Plataforma() {
       ))}
       <div><button className="btn btn-secondary" onClick={addPlan} disabled={busy}>Agregar paquete</button></div>
 
-      <h2 style={{ fontSize: 26, color: "#0d4884", margin: "8px 0 0" }}>Módulos en esta instalación</h2>
+      <h2 style={{ fontSize: 26, color: "var(--tge-color-primary)", margin: "8px 0 0" }}>Módulos en esta instalación</h2>
       <p className="muted" style={{ margin: 0 }}>Por defecto cada módulo sigue al paquete contratado. Aquí puedes encenderlo o apagarlo solo para esta instalación.</p>
       <div className="blueprint" style={{ padding: 16, overflowX: "auto" }}>
         <table className="table" style={{ minWidth: 560 }}>
@@ -152,7 +152,7 @@ export default function Plataforma() {
                       </select>
                     )}
                   </td>
-                  <td><span className="chip" style={{ background: on ? "#e8f5d6" : "#fde3e8", color: on ? "#2f5f0b" : "#9a0022" }}>{on ? "Encendido" : "Apagado"}</span></td>
+                  <td><span className="chip" style={{ background: on ? "var(--tge-color-success-soft)" : "var(--tge-color-danger-soft)", color: on ? "var(--tge-color-success)" : "var(--tge-color-danger)" }}>{on ? "Encendido" : "Apagado"}</span></td>
                 </tr>
               );
             })}

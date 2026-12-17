@@ -28,7 +28,7 @@ export default function Bitacora() {
   return (
     <>
       <div><div className="kicker">Auditoría</div><h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.05 }}>Bitácora de programas</h1></div>
-      {err && <div role="alert" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: "#fde3e8", color: "#9a0022" }}>{err}</div>}
+      {err && <div role="alert" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: "var(--tge-color-danger-soft)", color: "var(--tge-color-danger)" }}>{err}</div>}
       <div style={{ display: "flex", flexDirection: "column", gap: 4, maxWidth: 420 }}>
         <label htmlFor="b-q" style={{ fontSize: 12, color: "var(--color-neutral-700)" }}>Buscar (usuario, programa, artículo o motivo)</label>
         <input id="b-q" className="input" value={q} onChange={(e) => setQ(e.target.value)} />

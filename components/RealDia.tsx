@@ -61,20 +61,20 @@ export default function RealDia({ day, onDay }: { day: string; onDay: (d: string
 
   return (
     <>
-      {msg && <div role="status" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: msg.bad ? "#fde3e8" : "#e8f5d6", color: msg.bad ? "#9a0022" : "#2f5f0b" }}>{msg.t}</div>}
+      {msg && <div role="status" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: msg.bad ? "var(--tge-color-danger-soft)" : "var(--tge-color-success-soft)", color: msg.bad ? "var(--tge-color-danger)" : "var(--tge-color-success)" }}>{msg.t}</div>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}><label htmlFor="r-fecha" style={lab}>Fecha</label>
           <input id="r-fecha" className="input" type="date" value={day} style={{ width: "auto" }} onChange={(e) => e.target.value && onDay(e.target.value)} /></div>
         <div style={{ flex: 1, minWidth: 200, display: "flex", flexDirection: "column", gap: 4 }}><label htmlFor="r-q" style={lab}>Buscar artículo</label>
           <input id="r-q" className="input" placeholder="Número o descripción" value={q} onChange={(e) => setQ(e.target.value)} /></div>
         <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14, paddingBottom: 8, cursor: "pointer" }}>
-          <input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} style={{ accentColor: "#0d4884", width: 16, height: 16 }} />Ocultar sin programa ni real</label>
+          <input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} style={{ accentColor: "var(--tge-color-primary)", width: 16, height: 16 }} />Ocultar sin programa ni real</label>
         {canEdit && <button className="btn btn-primary" disabled={busy || !dirty.length} onClick={save}>Guardar</button>}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,190px),1fr))", gap: 16 }}>
         {[["Empaque · cumplimiento", pct(pE ? rE / pE : null), `${n0(rE)} de ${n0(pE)} pzs. · ${n0(kgE)} kg`], ["Entregas · cumplimiento", pct(pG ? rG / pG : null), `${n0(rG)} de ${n0(pG)} pzs. · ${n0(kgG)} kg`]].map(([a, b, c]) => (
           <div key={a} className="blueprint" style={{ padding: 14 }}>
-            <div className="muted" style={{ fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase" }}>{a}</div>
+            <div className="muted" style={{ fontSize: 12, letterSpacing: ".08em", textTransform: "uppercase" }}>{a}</div>
             <div style={{ fontFamily: "var(--font-heading)", fontWeight: 600, fontSize: 34, lineHeight: 1.1 }}>{b}</div>
             <div className="muted" style={{ fontSize: 12 }}>{c}</div>
           </div>))}
@@ -87,7 +87,7 @@ export default function RealDia({ day, onDay }: { day: string; onDay: (d: string
             <th style={{ textAlign: "right" }}>Prog. entregas</th><th style={{ textAlign: "right" }}>Real entregas</th><th style={{ textAlign: "right" }}>%</th><th style={{ textAlign: "right" }}>Inventario</th></tr></thead>
           <tbody>
             {shown.map((r) => (
-              <tr key={r.id} style={{ background: r.dirty ? "#fff2cc" : undefined }}>
+              <tr key={r.id} style={{ background: r.dirty ? "var(--tge-color-warning-soft)" : undefined }}>
                 <td>{r.id}</td><td>{r.description}</td>
                 <td style={{ textAlign: "right" }}>{n0(r.progE)}</td>
                 <td style={{ textAlign: "right" }}><input className="input" inputMode="numeric" style={cellInput} disabled={!canEdit} value={r.e.realE} onChange={(ev) => setE(r.id, "realE", ev.target.value)} aria-label={`real empaque ${r.id}`} /></td>

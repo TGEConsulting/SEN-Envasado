@@ -73,10 +73,10 @@ export default function Configuracion() {
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
         {CONFIG_MACHINES.map((m) => (
           <button key={m} onClick={() => setMachine(m)} aria-pressed={m === machine}
-            style={{ cursor: "pointer", font: "inherit", fontSize: 14, padding: "8px 14px", border: `1px solid ${m === machine ? "#0d4884" : "var(--color-divider)"}`, background: m === machine ? "#0d4884" : "transparent", color: m === machine ? "#fff" : "var(--color-text)" }}>{m}</button>
+            style={{ cursor: "pointer", font: "inherit", fontSize: 14, padding: "8px 14px", border: `1px solid ${m === machine ? "var(--tge-color-primary)" : "var(--color-divider)"}`, background: m === machine ? "var(--tge-color-primary)" : "transparent", color: m === machine ? "var(--tge-color-on-primary)" : "var(--color-text)" }}>{m}</button>
         ))}
       </div>
-      {msg && <div role="status" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: msg.bad ? "#fde3e8" : "#e8f5d6", color: msg.bad ? "#9a0022" : "#2f5f0b" }}>{msg.t}</div>}
+      {msg && <div role="status" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: msg.bad ? "var(--tge-color-danger-soft)" : "var(--tge-color-success-soft)", color: msg.bad ? "var(--tge-color-danger)" : "var(--tge-color-success)" }}>{msg.t}</div>}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: 20, alignItems: "start" }}>
         <div className="blueprint" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 14 }}>
@@ -91,11 +91,11 @@ export default function Configuracion() {
           </>)}
           {isMulti && (
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: "#0d4884" }}>Meta por producto</div>
+              <div style={{ fontSize: 13, fontWeight: 600, color: "var(--tge-color-primary)" }}>Meta por producto</div>
               <div style={{ display: "grid", gap: 8 }}>
                 {MULTIVAC_IDS.map((id) => (
                   <button key={id} onClick={() => setProduct(id)} aria-pressed={id === product}
-                    style={{ cursor: "pointer", font: "inherit", textAlign: "left", padding: "10px 14px", border: "2px solid #0d4884", borderRadius: 12, background: id === product ? "#0d4884" : "#fff", color: id === product ? "#fff" : "#0d4884" }}>
+                    style={{ cursor: "pointer", font: "inherit", textAlign: "left", padding: "10px 14px", border: "2px solid var(--tge-color-primary)", borderRadius: 12, background: id === product ? "var(--tge-color-primary)" : "var(--tge-color-surface)", color: id === product ? "var(--tge-color-on-primary)" : "var(--tge-color-primary)" }}>
                     <div style={{ fontWeight: 700, fontSize: 16 }}>{MULTIVAC_NAMES[id]}</div><div style={{ fontSize: 12, opacity: 0.85 }}>Artículo {id}</div></button>
                 ))}
               </div>
@@ -128,7 +128,7 @@ export default function Configuracion() {
                 {cfg.batch[bm].times.map((t, i) => {
                   const dirty = t !== base.batch[bm].times[i] || cfg.batch[bm].metas[i] !== base.batch[bm].metas[i];
                   return (
-                    <tr key={i} style={{ background: dirty ? "#fff2cc" : undefined }}>
+                    <tr key={i} style={{ background: dirty ? "var(--tge-color-warning-soft)" : undefined }}>
                       <td>{i + 1}</td>
                       <td><input className="input" type="time" style={{ ...small, width: 120 }} value={t} onChange={(e) => setTime(i, e.target.value)} aria-label={`hora esperada batch ${i + 1}`} /></td>
                       <td style={{ textAlign: "right" }}><input className="input" inputMode="numeric" placeholder="Sin meta" style={{ ...small, width: 100, textAlign: "right" }} value={cfg.batch[bm].metas[i] ?? ""} onChange={(e) => setMeta(i, e.target.value)} aria-label={`meta batch ${i + 1}`} /></td>
@@ -145,7 +145,7 @@ export default function Configuracion() {
                 {cfg.hourly.starts.map((t, i) => {
                   const dirty = t !== base.hourly.starts[i] || cfg.hourly.goals[product][i] !== base.hourly.goals[product][i];
                   return (
-                    <tr key={i} style={{ background: dirty ? "#fff2cc" : undefined }}>
+                    <tr key={i} style={{ background: dirty ? "var(--tge-color-warning-soft)" : undefined }}>
                       <td><input className="input" type="time" style={{ ...small, width: 112 }} value={t} onChange={(e) => setStart(i, e.target.value)} aria-label={`hora inicio franja ${i + 1}`} /></td>
                       <td style={{ textAlign: "right" }}><input className="input" inputMode="numeric" style={{ ...small, width: 100, textAlign: "right" }} value={cfg.hourly.goals[product][i] ?? ""} onChange={(e) => setGoal(i, e.target.value)} aria-label={`meta franja ${i + 1}`} /></td>
                       <td style={{ display: "flex", flexDirection: "column" }}>{was(base.hourly.starts[i], t)}{was(base.hourly.goals[product][i], cfg.hourly.goals[product][i])}</td>

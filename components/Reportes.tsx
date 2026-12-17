@@ -42,7 +42,7 @@ export default function Reportes({ day }: { day: string }) {
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {REPORT_LIST.map((t) => (
               <button key={t.id} onClick={() => setRep(t.id)} aria-pressed={t.id === rep}
-                style={{ cursor: "pointer", textAlign: "left", font: "inherit", fontSize: 14, padding: "8px 12px", border: `1px solid ${t.id === rep ? "#0d4884" : "var(--color-divider)"}`, background: t.id === rep ? "#0d4884" : "transparent", color: t.id === rep ? "#fff" : "var(--color-text)" }}>{t.label}</button>
+                style={{ cursor: "pointer", textAlign: "left", font: "inherit", fontSize: 14, padding: "8px 12px", border: `1px solid ${t.id === rep ? "var(--tge-color-primary)" : "var(--color-divider)"}`, background: t.id === rep ? "var(--tge-color-primary)" : "transparent", color: t.id === rep ? "var(--tge-color-on-primary)" : "var(--color-text)" }}>{t.label}</button>
             ))}
           </div>
           {rep === "batches" && (
@@ -67,12 +67,12 @@ export default function Reportes({ day }: { day: string }) {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: "6px 12px", flexWrap: "wrap", borderBottom: "2px solid var(--color-text)", paddingBottom: 12, marginBottom: 14 }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
               <img src="/logo-1tinta.png" alt="La Quinta" style={{ height: 48, width: "auto", alignSelf: "center" }} />
-              <span style={{ fontFamily: "var(--font-heading)", fontWeight: 800, fontSize: 26, color: "#0d4884" }}>SEN</span>
+              <span style={{ fontFamily: "var(--font-heading)", fontWeight: 800, fontSize: 26, color: "var(--tge-color-primary)" }}>SEN</span>
               <span className="muted" style={{ fontSize: 13 }}>Sistema de Envasado</span>
             </div>
             <span className="muted" style={{ fontSize: 12 }}>Emitido {issued}</span>
           </div>
-          {err ? <div role="alert" style={{ color: "#9a0022" }}>{err}</div> : !data ? <div className="muted">Generando…</div> : (<>
+          {err ? <div role="alert" style={{ color: "var(--tge-color-danger)" }}>{err}</div> : !data ? <div className="muted">Generando…</div> : (<>
             <h2 style={{ margin: 0, fontSize: 28, lineHeight: 1.1 }}>{data.name}</h2>
             <div className="muted" style={{ fontSize: 13, margin: "2px 0 12px" }}>{data.sub}</div>
             <table className="table" style={{ minWidth: 420, fontSize: 13 }}>

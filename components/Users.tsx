@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ROLES, ROLE_LABEL, type Role } from "@/lib/domain";
 
 type U = { id: number; email: string; role: string; status: "invitado" | "activo"; superadmin?: boolean };
-const lab: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: "#0d4884" };
+const lab: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: "var(--tge-color-primary)" };
 
 export default function Users({ meId, superadmin = false }: { meId: number; superadmin?: boolean }) {
   const [users, setUsers] = useState<U[]>([]);
@@ -35,8 +35,8 @@ export default function Users({ meId, superadmin = false }: { meId: number; supe
   return (
     <>
       <div>
-        <div style={{ fontSize: 12, marginBottom: 6, fontWeight: 600, color: "#0b6a9a" }}>Administración</div>
-        <h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.05, color: "#0d4884" }}>Usuarios e invitaciones</h1>
+        <div style={{ fontSize: 12, marginBottom: 6, fontWeight: 600, color: "var(--tge-color-primary)" }}>Administración</div>
+        <h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.05, color: "var(--tge-color-primary)" }}>Usuarios e invitaciones</h1>
       </div>
       <form className="blueprint" onSubmit={(e) => { e.preventDefault(); invite(); }}
         style={{ padding: 18, display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
@@ -52,7 +52,7 @@ export default function Users({ meId, superadmin = false }: { meId: number; supe
         </div>
         <button className="btn btn-primary" type="submit">Enviar invitación</button>
       </form>
-      {msg && <div role="status" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: msg.bad ? "#fde3e8" : "#e8f5d6", color: msg.bad ? "#9a0022" : "#2f5f0b" }}>{msg.t}</div>}
+      {msg && <div role="status" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: msg.bad ? "var(--tge-color-danger-soft)" : "var(--tge-color-success-soft)", color: msg.bad ? "var(--tge-color-danger)" : "var(--tge-color-success)" }}>{msg.t}</div>}
       <div className="blueprint" style={{ padding: 16, overflowX: "auto" }}>
         <table className="table" style={{ minWidth: 520 }}>
           <thead><tr><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
@@ -60,7 +60,7 @@ export default function Users({ meId, superadmin = false }: { meId: number; supe
             {users.map((u) => (
               <tr key={u.id}>
                 <td>{u.email}</td><td>{u.superadmin ? "Superadmin (soporte TGE)" : u.role}</td>
-                <td><span className="chip" style={{ background: u.status === "activo" ? "#e8f5d6" : "#fff2cc", color: u.status === "activo" ? "#2f5f0b" : "#7a5200" }}>{u.status === "activo" ? "Activo" : "Invitado"}</span></td>
+                <td><span className="chip" style={{ background: u.status === "activo" ? "var(--tge-color-success-soft)" : "var(--tge-color-warning-soft)", color: u.status === "activo" ? "var(--tge-color-success)" : "var(--tge-color-warning)" }}>{u.status === "activo" ? "Activo" : "Invitado"}</span></td>
                 <td style={{ textAlign: "right" }}>{u.id !== meId && (superadmin || !u.superadmin) && <button className="btn btn-secondary btn-sm" onClick={() => remove(u)}>Quitar</button>}</td>
               </tr>
             ))}

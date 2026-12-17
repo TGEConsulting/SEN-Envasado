@@ -52,10 +52,10 @@ export default function Suscripcion() {
   return (
     <>
       <div>
-        <div style={{ fontSize: 12, marginBottom: 6, fontWeight: 600, color: "#0b6a9a" }}>Administración</div>
-        <h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.05, color: "#0d4884" }}>Suscripción</h1>
+        <div style={{ fontSize: 12, marginBottom: 6, fontWeight: 600, color: "var(--tge-color-primary)" }}>Administración</div>
+        <h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.05, color: "var(--tge-color-primary)" }}>Suscripción</h1>
       </div>
-      {msg && <div role="status" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: msg.bad ? "#fde3e8" : "#e8f5d6", color: msg.bad ? "#9a0022" : "#2f5f0b" }}>{msg.t}</div>}
+      {msg && <div role="status" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: msg.bad ? "var(--tge-color-danger-soft)" : "var(--tge-color-success-soft)", color: msg.bad ? "var(--tge-color-danger)" : "var(--tge-color-success)" }}>{msg.t}</div>}
       {!data ? <div className="muted">Cargando…</div> : !data.ready || !data.stripe ? (
         <div className="blueprint" style={{ padding: 20 }}>El pago en línea aún no está disponible. Para contratar o cambiar de paquete, contacta a TGE Consulting.</div>
       ) : (
@@ -63,9 +63,9 @@ export default function Suscripcion() {
           {b?.subscriptionId && st && (
             <section className="blueprint" style={{ padding: 18, display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", justifyContent: "space-between" }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <div style={{ fontWeight: 700, fontSize: 18, color: "#0d4884" }}>
+                <div style={{ fontWeight: 700, fontSize: 18, color: "var(--tge-color-primary)" }}>
                   Paquete {data.plans.find((p) => p.code === b.planCode)?.name ?? b.planCode ?? "—"}
-                  <span className="chip" style={{ marginLeft: 10, background: st[1] ? "#e8f5d6" : "#fde3e8", color: st[1] ? "#2f5f0b" : "#9a0022" }}>{st[0]}</span>
+                  <span className="chip" style={{ marginLeft: 10, background: st[1] ? "var(--tge-color-success-soft)" : "var(--tge-color-danger-soft)", color: st[1] ? "var(--tge-color-success)" : "var(--tge-color-danger)" }}>{st[0]}</span>
                 </div>
                 {b.periodEnd && <div className="muted" style={{ fontSize: 14 }}>{b.cancelAtPeriodEnd ? "Termina el " : "Siguiente cobro: "}{fecha(b.periodEnd)}</div>}
               </div>
@@ -83,7 +83,7 @@ export default function Suscripcion() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: 16 }}>
               {data.plans.map((p) => (
                 <article key={p.code} className="blueprint" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 8 }}>
-                  <h2 style={{ margin: 0, fontSize: 24, color: "#0d4884" }}>{p.name}</h2>
+                  <h2 style={{ margin: 0, fontSize: 24, color: "var(--tge-color-primary)" }}>{p.name}</h2>
                   <div style={{ fontWeight: 700, fontSize: 18 }}>{periodLabel(p, period) ?? "Precio por definir"}</div>
                   {p.description && <p className="muted" style={{ margin: 0, fontSize: 14 }}>{p.description}</p>}
                   <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14 }}>

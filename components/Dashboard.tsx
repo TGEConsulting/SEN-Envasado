@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { monthLabel, sem } from "@/lib/domain";
 import type { Dashboard as D } from "@/lib/dashboard";
 
-const COLORS = ["#0d4884", "#149bd8", "#78be20", "#f2a900", "#db0030"];
+// Una serie por máquina. TGE UI no trae paleta de gráficas: azul TGE, verde de marca, azul de información, ámbar y gris (valores de tokens.css,
+// en hex porque van en atributos SVG). Rojo no se usa para una máquina: en TGE UI el rojo solo significa error o vencido.
+const COLORS = ["#003A71", "#0A9643", "#1D4ED8", "#B45309", "#64748B"];
 type Ind = D["indicators"][number];
 const mean = (a: (number | null)[]) => { const v = a.filter((x): x is number => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
 const fmt = (ind: Ind, v: number | null) => v == null ? "—" : ind.key === "par" ? `${Math.round(v)} min` : ind.key === "sob" ? (v >= 0 ? "+" : "") + (v * 100).toFixed(1) + "%" : (v * 100).toFixed(1) + "%";
@@ -29,7 +31,7 @@ export default function Dashboard({ day }: { day: string }) {
   }, [day]);
 
   const scope = useMemo(() => (d ? d.machines.map((_, i) => i).filter((i) => maq === "all" || d.machines[i] === maq) : []), [d, maq]);
-  if (err) return <div role="alert" style={{ padding: 12, borderRadius: 10, background: "#fde3e8", color: "#9a0022" }}>{err}</div>;
+  if (err) return <div role="alert" style={{ padding: 12, borderRadius: 10, background: "var(--tge-color-danger-soft)", color: "var(--tge-color-danger)" }}>{err}</div>;
   if (!d) return <div className="muted">Cargando…</div>;
 
   const ind = d.indicators[ki];
@@ -43,7 +45,7 @@ export default function Dashboard({ day }: { day: string }) {
       const last = mean(have.slice(-3))!, prev = mean(have.slice(-6, -3))!, diff = last - prev;
       const good = x.kind === "r" ? diff > 0 : diff < 0;
       delta = `${diff > 0 ? "▲" : diff < 0 ? "▼" : "•"} ${diff >= 0 ? "+" : ""}${x.key === "par" ? Math.round(diff) + " min" : (diff * 100).toFixed(1) + " pts"} vs 3 días previos`;
-      dcol = Math.abs(diff) < 1e-9 ? dcol : good ? "#2f5f0b" : "#9a0022";
+      dcol = Math.abs(diff) < 1e-9 ? dcol : good ? "var(--tge-color-success)" : "var(--tge-color-danger)";
     }
     return { x, k, dm, avg, delta, dcol };
   });
@@ -62,16 +64,16 @@ export default function Dashboard({ day }: { day: string }) {
   return (
     <>
       <div>
-        <div style={{ fontSize: 12, marginBottom: 6, fontWeight: 600, color: "#0b6a9a", textTransform: "capitalize" }}>{monthLabel(day)} · 1 al {Number(day.slice(8))}</div>
-        <h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.05, color: "#0d4884" }}>Dashboard mensual</h1>
+        <div style={{ fontSize: 12, marginBottom: 6, fontWeight: 600, color: "var(--tge-color-primary)", textTransform: "capitalize" }}>{monthLabel(day)} · 1 al {Number(day.slice(8))}</div>
+        <h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.05, color: "var(--tge-color-primary)" }}>Dashboard mensual</h1>
       </div>
 
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: "12px 14px", background: "#f6faff", border: "2px solid #cfe2f5", borderRadius: 14 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: "#0d4884", marginRight: 4 }}>Máquina</span>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: "12px 14px", background: "var(--tge-color-primary-soft)", border: "2px solid var(--tge-color-border)", borderRadius: 14 }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: "var(--tge-color-primary)", marginRight: 4 }}>Máquina</span>
         {(["all", ...d.machines] as string[]).map((m, i) => (
           <button key={m} onClick={() => setMaq(m)} aria-pressed={maq === m}
-            style={{ cursor: "pointer", font: "inherit", fontSize: 14, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 8, padding: "7px 14px", borderRadius: 999, border: "2px solid #0d4884", background: maq === m ? "#0d4884" : "#fff", color: maq === m ? "#fff" : "#0d4884" }}>
-            <span style={{ width: 10, height: 10, borderRadius: "50%", background: i === 0 ? "#8a97a8" : COLORS[i - 1], border: "2px solid #fff" }} />{m === "all" ? "Todas" : m}
+            style={{ cursor: "pointer", font: "inherit", fontSize: 14, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 8, padding: "7px 14px", borderRadius: 999, border: "2px solid var(--tge-color-primary)", background: maq === m ? "var(--tge-color-primary)" : "var(--tge-color-surface)", color: maq === m ? "var(--tge-color-on-primary)" : "var(--tge-color-primary)" }}>
+            <span style={{ width: 10, height: 10, borderRadius: "50%", background: i === 0 ? "var(--tge-color-text-subtle)" : COLORS[i - 1], border: "2px solid var(--tge-color-surface)" }} />{m === "all" ? "Todas" : m}
           </button>
         ))}
       </div>
@@ -83,10 +85,10 @@ export default function Dashboard({ day }: { day: string }) {
           const pts = dm.map((v, i) => (v == null ? null : `${(i / Math.max(dm.length - 1, 1)) * 100},${20 - (mx === mn ? 10 : ((v - mn) / (mx - mn)) * 18)}`)).filter(Boolean).join(" ");
           return (
             <button key={x.key} onClick={() => setKi(k)} aria-pressed={on}
-              style={{ cursor: "pointer", font: "inherit", textAlign: "left", display: "flex", flexDirection: "column", gap: 4, padding: 14, borderRadius: 14, border: `2px solid ${on ? "#0d4884" : "#9fc6e8"}`, background: on ? "#e6f0fa" : "#fff" }}>
-              <span style={{ fontSize: 12, fontWeight: 600, color: "#0d4884", display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: "50%", background: st }} />{x.label}</span>
+              style={{ cursor: "pointer", font: "inherit", textAlign: "left", display: "flex", flexDirection: "column", gap: 4, padding: 14, borderRadius: 14, border: `2px solid ${on ? "var(--tge-color-primary)" : "var(--tge-color-text-subtle)"}`, background: on ? "var(--tge-color-primary-soft)" : "var(--tge-color-surface)" }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--tge-color-primary)", display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: "50%", background: st }} />{x.label}</span>
               <span style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 34, lineHeight: 1.05 }}>{fmt(x, avg)}</span>
-              <svg viewBox="0 0 100 22" preserveAspectRatio="none" style={{ width: "100%", height: 22 }} aria-hidden="true"><polyline points={pts} fill="none" stroke="#0d4884" strokeWidth="1.5" vectorEffect="non-scaling-stroke" /></svg>
+              <svg viewBox="0 0 100 22" preserveAspectRatio="none" style={{ width: "100%", height: 22 }} aria-hidden="true"><polyline points={pts} fill="none" stroke="#003A71" strokeWidth="1.5" vectorEffect="non-scaling-stroke" /></svg>
               <span style={{ fontSize: 12, fontWeight: 600, color: dcol }}>{delta}</span>
             </button>
           );
@@ -95,13 +97,13 @@ export default function Dashboard({ day }: { day: string }) {
 
       <div className="blueprint" style={{ padding: 18 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
-          <span style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 21, color: "#0d4884" }}>{ind.label} · tendencia diaria</span>
+          <span style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 21, color: "var(--tge-color-primary)" }}>{ind.label} · tendencia diaria</span>
           <span className="muted" style={{ fontSize: 12 }}>{maq === "all" ? "Todas las máquinas" : maq} · {ind.kind === "r" ? "Línea punteada = 100%" : "Sin meta definida; menor es mejor"}</span>
         </div>
         <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto" }} role="img" aria-label={`Tendencia diaria de ${ind.label}`}>
-          {ticks.map((t) => <g key={t}><line x1={PL} x2={W - PR} y1={Y(t)} y2={Y(t)} stroke="#e3eaf2" /><text x={PL - 6} y={Y(t) + 4} fontSize="11" textAnchor="end" fill="#4f5b6d">{short(ind, t)}</text></g>)}
-          {ind.kind === "r" && <line x1={PL} x2={W - PR} y1={Y(1)} y2={Y(1)} stroke="#0d4884" strokeDasharray="5 4" />}
-          {d.days.map((dd, i) => (i % Math.ceil(d.days.length / 16) === 0) && <text key={dd} x={X(i)} y={H - 6} fontSize="11" textAnchor="middle" fill="#4f5b6d">{Number(dd.slice(8))}</text>)}
+          {ticks.map((t) => <g key={t}><line x1={PL} x2={W - PR} y1={Y(t)} y2={Y(t)} stroke="#E2E8F0" /><text x={PL - 6} y={Y(t) + 4} fontSize="11" textAnchor="end" fill="#475569">{short(ind, t)}</text></g>)}
+          {ind.kind === "r" && <line x1={PL} x2={W - PR} y1={Y(1)} y2={Y(1)} stroke="#003A71" strokeDasharray="5 4" />}
+          {d.days.map((dd, i) => (i % Math.ceil(d.days.length / 16) === 0) && <text key={dd} x={X(i)} y={H - 6} fontSize="11" textAnchor="middle" fill="#475569">{Number(dd.slice(8))}</text>)}
           {vis.map(({ mi, vals }) => {
             const segs: string[] = []; let cur: string[] = [];
             vals.forEach((v, i) => { if (v == null) { if (cur.length) segs.push(cur.join(" ")); cur = []; } else cur.push(`${X(i)},${Y(v)}`); });
@@ -120,37 +122,40 @@ export default function Dashboard({ day }: { day: string }) {
       </div>
 
       <div className="blueprint" style={{ padding: 18 }}>
-        <div style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 19, color: "#0d4884", marginBottom: 10 }}>Promedio del mes por máquina · {ind.label}</div>
+        <div style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 19, color: "var(--tge-color-primary)", marginBottom: 10 }}>Promedio del mes por máquina · {ind.label}</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {d.machines.map((m, mi) => { const v = avgOf(ki, mi), w = v == null ? 0 : ind.kind === "r" ? Math.min(v / 1.2, 1) : Math.min(Math.abs(v) / (heatMax || 1), 1);
             return (
               <div key={m} style={{ display: "grid", gridTemplateColumns: "92px 1fr 70px", alignItems: "center", gap: 10, opacity: maq === "all" || maq === m ? 1 : 0.35 }}>
-                <button onClick={() => setMaq(maq === m ? "all" : m)} style={{ cursor: "pointer", font: "inherit", fontWeight: 600, fontSize: 14, color: "#0d4884", background: "none", border: 0, padding: 0, textAlign: "left" }}>{m}</button>
-                <div style={{ height: 18, background: "#eaf1f8", borderRadius: 6 }}><div style={{ height: "100%", width: `${w * 100}%`, background: COLORS[mi], borderRadius: 6 }} /></div>
+                <button onClick={() => setMaq(maq === m ? "all" : m)} style={{ cursor: "pointer", font: "inherit", fontWeight: 600, fontSize: 14, color: "var(--tge-color-primary)", background: "none", border: 0, padding: 0, textAlign: "left" }}>{m}</button>
+                <div style={{ height: 18, background: "var(--tge-color-bg)", borderRadius: 6 }}><div style={{ height: "100%", width: `${w * 100}%`, background: COLORS[mi], borderRadius: 6 }} /></div>
                 <span style={{ fontWeight: 700, fontSize: 15, textAlign: "right" }}>{fmt(ind, v)}</span>
               </div>); })}
         </div>
       </div>
 
       <div className="blueprint" style={{ padding: 18, overflowX: "auto" }}>
-        <div style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 19, color: "#0d4884", marginBottom: 10 }}>Mapa de calor por día · {ind.label}</div>
+        <div style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 19, color: "var(--tge-color-primary)", marginBottom: 10 }}>Mapa de calor por día · {ind.label}</div>
         <div style={{ minWidth: 640, display: "flex", flexDirection: "column", gap: 4 }}>
-          <div className="muted" style={{ display: "grid", gridTemplateColumns: `84px repeat(${d.days.length},1fr)`, gap: 3, fontSize: 11, fontWeight: 600, textAlign: "center" }}>
+          <div className="muted" style={{ display: "grid", gridTemplateColumns: `84px repeat(${d.days.length},1fr)`, gap: 3, fontSize: 12, fontWeight: 600, textAlign: "center" }}>
             <span />{d.days.map((dd) => <span key={dd}>{Number(dd.slice(8))}</span>)}
           </div>
           {d.machines.map((m, mi) => (
             <div key={m} style={{ display: "grid", gridTemplateColumns: `84px repeat(${d.days.length},1fr)`, gap: 3, alignItems: "center" }}>
-              <span style={{ fontSize: 13, fontWeight: 600, color: "#0d4884" }}>{m}</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: "var(--tge-color-primary)" }}>{m}</span>
               {d.values[ki][mi].map((v, i) => {
                 const s = v == null ? null : ind.kind === "r" ? sem(v) : null;
-                const bg = v == null ? "transparent" : s ? s.t : `rgba(13,72,132,${(0.08 + 0.5 * Math.min(Math.abs(v) / heatMax, 1)).toFixed(2)})`;
-                return <span key={i} style={{ textAlign: "center", padding: "7px 0", fontSize: 11, fontWeight: 600, borderRadius: 5, background: bg, color: s ? s.i : "var(--color-text)" }}>{short(ind, v)}</span>;
+                const alpha = v == null ? 0 : 0.08 + 0.5 * Math.min(Math.abs(v) / heatMax, 1);
+                const bg = v == null ? "transparent" : s ? s.t : `rgba(0,58,113,${alpha.toFixed(2)})`;
+                // Con fondo azul fuerte el texto pasa a blanco para conservar el contraste.
+                const ink = s ? s.i : alpha > 0.35 ? "var(--tge-color-on-primary)" : "var(--color-text)";
+                return <span key={i} style={{ textAlign: "center", padding: "7px 0", fontSize: 12, fontWeight: 600, borderRadius: 5, background: bg, color: ink }}>{short(ind, v)}</span>;
               })}
             </div>
           ))}
         </div>
       </div>
-      <div style={{ padding: "12px 14px", fontSize: 13, background: "#e6f0fa", color: "#0a3d5c", borderRadius: 10 }}>{d.note}</div>
+      <div style={{ padding: "12px 14px", fontSize: 13, background: "var(--tge-color-primary-soft)", color: "var(--tge-color-primary-hover)", borderRadius: 10 }}>{d.note}</div>
     </>
   );
 }

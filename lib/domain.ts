@@ -34,10 +34,12 @@ export const MACHINE_TABS: TabId[] = ["ter", "mol", "mk", "embo", "vac"];
 
 // Semáforo (definido por el cliente): verde ≥ 98 %, amarillo 95–98 %, rojo < 95 %.
 export type Sem = { c: string; t: string; i: string; l: string };
-export const G: Sem = { c: "#5aa31a", t: "#e8f5d6", i: "#2f5f0b", l: "Verde" };
-export const A: Sem = { c: "#f2a900", t: "#fff2cc", i: "#7a5200", l: "Amarillo" };
-export const R: Sem = { c: "#db0030", t: "#fde3e8", i: "#9a0022", l: "Rojo" };
-export const N: Sem = { c: "#8a97a8", t: "#e3eaf2", i: "#323c4d", l: "Sin dato" };
+// Colores de estado de TGE UI (tokens.css): éxito, advertencia, error y neutro.
+// En hex porque también se usan en atributos SVG y en el Excel de reportes.
+export const G: Sem = { c: "#087A37", t: "#E7F5EC", i: "#087A37", l: "Verde" };
+export const A: Sem = { c: "#B45309", t: "#FEF3E2", i: "#B45309", l: "Amarillo" };
+export const R: Sem = { c: "#B91C1C", t: "#FDECEC", i: "#B91C1C", l: "Rojo" };
+export const N: Sem = { c: "#64748B", t: "#E2E8F0", i: "#0F172A", l: "Sin dato" };
 
 export const sem = (v: number | null | undefined): Sem =>
   v == null ? N : v >= 0.98 ? G : v >= 0.95 ? A : R;

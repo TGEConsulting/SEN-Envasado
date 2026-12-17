@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { PROCESSES, dayLong } from "@/lib/domain";
 import type { Detalle as D } from "@/lib/detalle";
 
-const h2: React.CSSProperties = { fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 19, color: "#0d4884" };
+const h2: React.CSSProperties = { fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 19, color: "var(--tge-color-primary)" };
 const right: React.CSSProperties = { textAlign: "right" };
 const chipSt = (s: { t: string; i: string }): React.CSSProperties => ({ fontSize: 12, padding: "2px 8px", background: s.t, color: s.i, whiteSpace: "nowrap" });
 
@@ -27,7 +27,7 @@ export default function Detalle({ tab, day }: { tab: string; day: string }) {
   }, [tab, day, product]);
   useEffect(() => { setProduct(undefined); }, [tab]);
 
-  if (err) return <div role="alert" style={{ padding: 12, borderRadius: 10, background: "#fde3e8", color: "#9a0022" }}>{err}</div>;
+  if (err) return <div role="alert" style={{ padding: 12, borderRadius: 10, background: "var(--tge-color-danger-soft)", color: "var(--tge-color-danger)" }}>{err}</div>;
   if (!d) return <div className="muted">Cargando…</div>;
 
   return (
@@ -41,11 +41,11 @@ export default function Detalle({ tab, day }: { tab: string; day: string }) {
 
       {d.kind === "multivac" && d.multivac && (
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: "#0d4884" }}>Producto</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: "var(--tge-color-primary)" }}>Producto</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 8 }}>
             {d.multivac.products.map((p) => { const on = p.id === d.multivac!.product; return (
               <button key={p.id} onClick={() => setProduct(p.id)} aria-pressed={on}
-                style={{ cursor: "pointer", font: "inherit", textAlign: "left", padding: "10px 14px", border: "2px solid #0d4884", borderRadius: 12, background: on ? "#0d4884" : "#fff", color: on ? "#fff" : "#0d4884" }}>
+                style={{ cursor: "pointer", font: "inherit", textAlign: "left", padding: "10px 14px", border: "2px solid var(--tge-color-primary)", borderRadius: 12, background: on ? "var(--tge-color-primary)" : "var(--tge-color-surface)", color: on ? "var(--tge-color-on-primary)" : "var(--tge-color-primary)" }}>
                 <div style={{ fontWeight: 700, fontSize: 16 }}>{p.label}</div><div style={{ fontSize: 12, opacity: 0.85 }}>{p.sub}</div></button>); })}
           </div>
         </div>
@@ -55,7 +55,7 @@ export default function Detalle({ tab, day }: { tab: string; day: string }) {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,160px),1fr))", gap: 16 }}>
           {d.kpis.map((k) => (
             <div key={k.label} className="blueprint" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 4, overflow: "hidden" }}>
-              <div className="muted" style={{ fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase" }}>{k.label}</div>
+              <div className="muted" style={{ fontSize: 12, letterSpacing: ".08em", textTransform: "uppercase" }}>{k.label}</div>
               <div style={{ fontFamily: "var(--font-heading)", fontWeight: 600, fontSize: 42, lineHeight: 1.05 }}>{k.val}</div>
               <div className="muted" style={{ fontSize: 12, minHeight: 15 }}>{k.sub}</div>
               <div style={{ height: 3, background: k.bar, margin: "6px -14px -14px" }} />
@@ -86,8 +86,8 @@ export default function Detalle({ tab, day }: { tab: string; day: string }) {
               <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 170 }}>
                 {d.batch.delays.map((b) => (
                   <div key={b.n} style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center", gap: 3, height: "100%" }}>
-                    <span style={{ fontSize: 11 }}>{b.txt}</span><div style={{ width: "100%", height: b.h, background: b.c }} />
-                    <span className="muted" style={{ fontSize: 11 }}>{b.n}</span>
+                    <span style={{ fontSize: 12 }}>{b.txt}</span><div style={{ width: "100%", height: b.h, background: b.c }} />
+                    <span className="muted" style={{ fontSize: 12 }}>{b.n}</span>
                   </div>
                 ))}
               </div>)}
@@ -100,7 +100,7 @@ export default function Detalle({ tab, day }: { tab: string; day: string }) {
           {d.multivac.sku.map((s) => (
             <div key={s.name} className="blueprint" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><strong style={{ fontWeight: 600 }}>{s.name}</strong><span style={chipSt(s.st)}>{s.st.l}</span></div>
-              <div style={{ height: 10, background: "rgba(22,26,45,.08)", position: "relative" }}>
+              <div style={{ height: 10, background: "rgba(15,23,42,.08)", position: "relative" }}>
                 <div style={{ height: "100%", width: `${s.w * 100}%`, background: s.st.c }} />
                 <div style={{ position: "absolute", left: `${s.mark * 100}%`, top: -3, bottom: -3, width: 1, background: "var(--color-text)" }} />
               </div>
@@ -115,7 +115,7 @@ export default function Detalle({ tab, day }: { tab: string; day: string }) {
               <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 170 }}>
                 {d.multivac.bars.map((b) => (
                   <div key={b.n} style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center", gap: 3, height: "100%" }}>
-                    <span style={{ fontSize: 11 }}>{b.txt}</span><div style={{ width: "100%", height: b.h, background: b.c }} /><span className="muted" style={{ fontSize: 11 }}>{b.n}h</span>
+                    <span style={{ fontSize: 12 }}>{b.txt}</span><div style={{ width: "100%", height: b.h, background: b.c }} /><span className="muted" style={{ fontSize: 12 }}>{b.n}h</span>
                   </div>))}
               </div>)}
           </div>
