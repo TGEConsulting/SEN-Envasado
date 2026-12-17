@@ -7,6 +7,7 @@ import { HOURLY_PRODUCTS, computeHourly, emptyProducts, type HRow } from "@/lib/
 import { CAPTURE_MACHINES, compute, emptyRows, hasDowntime, type Row } from "@/lib/capture";
 import { defaultConfig, type BatchMachine, type Config } from "@/lib/config";
 import Aviso, { type Msg } from "./Aviso";
+import { Save, Send } from "lucide-react";
 
 const today = () => new Date().toISOString().slice(0, 10);
 // Solo los colores que dependen del dato (semáforo) van como variables; el resto del estilo está en globals.css.
@@ -82,8 +83,8 @@ export default function Captura({ role }: { role: string }) {
         </div>
         {(
           <div className="row-8">
-            <button className="btn btn-secondary" disabled={busy || locked} onClick={() => save(false)}>Guardar borrador</button>
-            <button className="btn btn-primary nowrap" disabled={busy || locked} onClick={() => save(true)}>Firmar y enviar</button>
+            <button className="btn btn-secondary" disabled={busy || locked} onClick={() => save(false)}><Save size={16} aria-hidden="true" />Guardar borrador</button>
+            <button className="btn btn-primary nowrap" disabled={busy || locked} onClick={() => save(true)}><Send size={16} aria-hidden="true" />Firmar y enviar</button>
           </div>
         )}
       </div>

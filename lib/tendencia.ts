@@ -11,9 +11,9 @@ type Db = ReturnType<typeof sql>;
 export type Cell = { t: string; bg: string; ink: string };
 export type Tendencia = { day: string; labels: string[]; rows: { group: string; label: string; cells: Cell[] }[]; month: { a: string; b: string; c: string }[] };
 
-const none: Cell = { t: "—", bg: "transparent", ink: "var(--color-neutral-700)" };
+const none: Cell = { t: "—", bg: "transparent", ink: "var(--tge-color-text-muted)" };
 const cellS = (v: number | null): Cell => (v == null ? none : { t: pct(v), bg: sem(v).t, ink: sem(v).i });
-const cellN = (v: number | null, f: (x: number) => string): Cell => (v == null ? none : { t: f(v), bg: "var(--tge-color-bg)", ink: "var(--color-text)" });
+const cellN = (v: number | null, f: (x: number) => string): Cell => (v == null ? none : { t: f(v), bg: "var(--tge-color-bg)", ink: "var(--tge-color-text)" });
 
 export async function loadTendencia(db: Db, day: string, days: string[]): Promise<Tendencia> {
   const cfg = await loadConfig(db);

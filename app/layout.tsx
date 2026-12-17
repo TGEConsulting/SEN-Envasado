@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./tge-tokens.css";
 import "./globals.css";
+import "./utilidades.css";
 
 // Letra de TGE UI. next/font la sirve desde la propia app (sin pedirla a Google en cada visita).
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });

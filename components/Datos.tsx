@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { PROCESSES, n0 } from "@/lib/domain";
 import RealDia from "./RealDia";
 import Aviso, { type Msg } from "./Aviso";
+import { Save, Upload } from "lucide-react";
 
 type Kind = "empaque" | "entregas";
 type View = Kind | "entregado";
@@ -127,9 +128,9 @@ export default function Datos({ role, canImport = true }: { role: string; canImp
         <label className="check">
           <input type="checkbox" checked={hideZero} onChange={(e) => setHideZero(e.target.checked)} />Ocultar sin cantidad</label>
         {canEdit && <>
-          {canImport && <label className="btn btn-secondary btn-file" aria-busy={busy || undefined}>Importar Excel
+          {canImport && <label className="btn btn-secondary btn-file" aria-busy={busy || undefined}><Upload size={16} aria-hidden="true" />Importar Excel
             <input type="file" accept=".xlsx" hidden disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) importFile(f); }} /></label>}
-          <button className="btn btn-primary" disabled={busy || !changed.length} onClick={save}>Guardar</button>
+          <button className="btn btn-primary" disabled={busy || !changed.length} onClick={save}><Save size={16} aria-hidden="true" />Guardar cambios</button>
         </>}
       </div>
 

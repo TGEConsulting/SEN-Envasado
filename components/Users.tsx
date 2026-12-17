@@ -2,15 +2,16 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ROLES, ROLE_LABEL, type Role } from "@/lib/domain";
+import Aviso from "./Aviso";
 
 type U = { id: number; email: string; role: string; status: "invitado" | "activo"; superadmin?: boolean };
-const lab: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: "var(--tge-color-primary)" };
 
 export default function Users({ meId, superadmin = false }: { meId: number; superadmin?: boolean }) {
   const [users, setUsers] = useState<U[]>([]);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("Operador");
   const [msg, setMsg] = useState<{ t: string; bad?: boolean } | null>(null);
+  const [porQuitar, setPorQuitar] = useState<number | null>(null); // confirmación en la misma fila, sin ventana del navegador
 
   const load = useCallback(async () => {
     const r = await fetch("/api/users");
@@ -26,42 +27,49 @@ export default function Users({ meId, superadmin = false }: { meId: number; supe
     else setMsg({ t: j.error ?? "No se pudo invitar.", bad: true });
   }
   async function remove(u: U) {
-    if (!confirm(`¿Quitar a ${u.email}?`)) return;
+    setPorQuitar(null);
     const r = await fetch(`/api/users?id=${u.id}`, { method: "DELETE" });
     if (!r.ok) setMsg({ t: (await r.json().catch(() => ({}))).error ?? "No se pudo quitar.", bad: true });
+    else setMsg({ t: `Quitaste a ${u.email}.` });
     load();
   }
 
   return (
     <>
       <div>
-        <div style={{ fontSize: 12, marginBottom: 6, fontWeight: 600, color: "var(--tge-color-primary)" }}>Administración</div>
-        <h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.05, color: "var(--tge-color-primary)" }}>Usuarios e invitaciones</h1>
+        <div className="text-12 mb-6 fw-600 c-primary">Administración</div>
+        <h1 className="m-0 text-44 lh-1_05 c-primary">Usuarios e invitaciones</h1>
       </div>
-      <form className="blueprint" onSubmit={(e) => { e.preventDefault(); invite(); }}
-        style={{ padding: 18, display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
-        <div style={{ flex: "2 1 240px", display: "flex", flexDirection: "column", gap: 4 }}>
-          <label htmlFor="inv-em" style={lab}>Correo a invitar</label>
-          <input id="inv-em" className="input" type="email" placeholder="nombre@lacteoslaquinta.com.mx" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <form className="blueprint p-18 flex flex-wrap gap-12 items-end" onSubmit={(e) => { e.preventDefault(); invite(); }}
+>
+        <div className="flex-2-1-240 flex flex-col gap-4">
+          <label htmlFor="inv-em" className="label-strong">Correo a invitar<span className="req" aria-hidden="true">*</span></label>
+          <input id="inv-em" className="input" type="email" required placeholder="nombre@lacteoslaquinta.com.mx" value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
-        <div style={{ flex: "1 1 200px", display: "flex", flexDirection: "column", gap: 4 }}>
-          <label htmlFor="inv-rol" style={lab}>Rol</label>
+        <div className="flex-1-1-200 flex flex-col gap-4">
+          <label htmlFor="inv-rol" className="label-strong">Rol</label>
           <select id="inv-rol" className="input" value={role} onChange={(e) => setRole(e.target.value as Role)}>
             {(Object.keys(ROLES) as Role[]).map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
           </select>
         </div>
         <button className="btn btn-primary" type="submit">Enviar invitación</button>
       </form>
-      {msg && <div role="status" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: msg.bad ? "var(--tge-color-danger-soft)" : "var(--tge-color-success-soft)", color: msg.bad ? "var(--tge-color-danger)" : "var(--tge-color-success)" }}>{msg.t}</div>}
-      <div className="blueprint" style={{ padding: 16, overflowX: "auto" }}>
-        <table className="table" style={{ minWidth: 520 }}>
+      <Aviso msg={msg} />
+      <div className="blueprint p-16 overflow-x-auto">
+        <table className="table min-w-520">
           <thead><tr><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
                 <td>{u.email}</td><td>{u.superadmin ? "Superadmin (soporte TGE)" : u.role}</td>
-                <td><span className="chip" style={{ background: u.status === "activo" ? "var(--tge-color-success-soft)" : "var(--tge-color-warning-soft)", color: u.status === "activo" ? "var(--tge-color-success)" : "var(--tge-color-warning)" }}>{u.status === "activo" ? "Activo" : "Invitado"}</span></td>
-                <td style={{ textAlign: "right" }}>{u.id !== meId && (superadmin || !u.superadmin) && <button className="btn btn-secondary btn-sm" onClick={() => remove(u)}>Quitar</button>}</td>
+                <td><span className={u.status === "activo" ? "chip chip-success" : "chip chip-warning"}>{u.status === "activo" ? "Activo" : "Invitado"}</span></td>
+                <td className="text-right">{u.id !== meId && (superadmin || !u.superadmin) && (porQuitar === u.id ? (
+                  <span className="inline-flex gap-8 items-center">
+                    <span className="text-14">¿Quitar a {u.email}?</span>
+                    <button className="btn btn-danger btn-sm" onClick={() => remove(u)}>Sí, quitar</button>
+                    <button className="btn btn-secondary btn-sm" onClick={() => setPorQuitar(null)}>Cancelar</button>
+                  </span>
+                ) : <button className="btn btn-secondary btn-sm" onClick={() => setPorQuitar(u.id)}>Quitar</button>)}</td>
               </tr>
             ))}
           </tbody>

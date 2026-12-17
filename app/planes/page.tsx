@@ -10,35 +10,35 @@ export const dynamic = "force-dynamic";
 export default async function PlanesPage() {
   const plans = await loadPlans(undefined, true).catch(() => null);
   return (
-    <div style={{ minHeight: "100vh", padding: "16px 16px 48px" }}>
-      <div className="blueprint" style={{ maxWidth: 1280, margin: "0 auto", overflow: "hidden", borderRadius: 18 }}>
+    <div className="min-h-100vh p-16-16-48">
+      <div className="blueprint max-w-1280 m-0-auto overflow-hidden rounded-18">
         <div className="stripe" />
-        <header style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 28 }}>
-          <Link href="/" style={{ fontFamily: "var(--font-heading)", fontWeight: 800, fontSize: 30, color: "var(--tge-color-primary)", textDecoration: "none" }}>SEN</Link>
+        <header className="flex flex-wrap items-center justify-between gap-12 p-28">
+          <Link href="/" className="shell-name-sen no-underline">SEN</Link>
           <Link className="btn btn-primary" href="/login">Ingresar</Link>
         </header>
-        <section style={{ padding: "0 28px 28px", display: "flex", flexDirection: "column", gap: 16 }}>
+        <section className="p-0-28-28 flex flex-col gap-16">
           <div>
             <div className="kicker">Sistema de Envasado</div>
-            <h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.05, color: "var(--tge-color-primary)" }}>Paquetes y precios</h1>
+            <h1 className="m-0 text-44 lh-1_05 c-primary">Paquetes y precios</h1>
           </div>
           {!plans?.length ? (
-            <p className="muted" style={{ margin: 0 }}>Los paquetes se publicarán pronto. Para una cotización, contacta a TGE Consulting.</p>
+            <p className="muted m-0">Los paquetes se publicarán pronto. Para una cotización, contacta a TGE Consulting.</p>
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,280px),1fr))", gap: 16 }}>
+            <div className="grid cols-fit-280 gap-16">
               {plans.map((p) => (
-                <article key={p.code} style={{ border: "2px solid var(--tge-color-text-subtle)", borderRadius: 16, padding: 20, display: "flex", flexDirection: "column", gap: 10 }}>
-                  <h2 style={{ margin: 0, fontSize: 26, color: "var(--tge-color-primary)" }}>{p.name}</h2>
-                  <div style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 22 }}>{priceLabel(p)}</div>
-                  {p.description && <p style={{ margin: 0, color: "var(--color-neutral-800)" }}>{p.description}</p>}
-                  <ul style={{ margin: 0, paddingLeft: 18, fontSize: 15 }}>
+                <article key={p.code} className="border-2-text-subtle rounded-16 p-20 flex flex-col gap-10">
+                  <h2 className="m-0 text-26 c-primary">{p.name}</h2>
+                  <div className="font-heading fw-700 text-22">{priceLabel(p)}</div>
+                  {p.description && <p className="m-0 c-text">{p.description}</p>}
+                  <ul className="m-0 pl-18 text-15">
                     {MODULES.filter((m) => p.modules.includes(m.id)).map((m) => <li key={m.id}>{m.label}</li>)}
                   </ul>
                 </article>
               ))}
             </div>
           )}
-          <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+          <p className="muted m-0 text-14">
             Precios en pesos mexicanos. Para contratar o cotizar, contacta a{" "}
             <a href="https://tgeconsulting.mx/" target="_blank" rel="noopener">TGE Consulting</a>.
           </p>

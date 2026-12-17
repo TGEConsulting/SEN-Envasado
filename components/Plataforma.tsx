@@ -4,6 +4,8 @@
 // La API /api/plataforma rechaza a cualquier otra sesión; esta pantalla solo se muestra al superadmin.
 import { useCallback, useEffect, useState } from "react";
 import { priceLabel, type PlanView } from "@/lib/plan-format";
+import Aviso from "./Aviso";
+import { Cargando, ErrorCarga } from "./Estados";
 
 type Mod = { id: string; label: string; desc: string };
 type Data =
@@ -13,7 +15,6 @@ type Data =
       stripe: boolean };
 type Draft = Omit<PlanView, "priceMonth" | "priceYear"> & { priceMonth: string; priceYear: string; isNew?: boolean };
 
-const lab: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: "var(--tge-color-primary)" };
 const toDraft = (p: PlanView): Draft => ({ ...p, priceMonth: p.priceMonth == null ? "" : String(p.priceMonth), priceYear: p.priceYear == null ? "" : String(p.priceYear) });
 const num = (v: string) => (v.trim() === "" ? null : Number(v));
 const fromDraft = (p: Draft) => ({ ...p, priceMonth: num(p.priceMonth), priceYear: num(p.priceYear) });
@@ -46,17 +47,17 @@ export default function Plataforma() {
 
   const head = (
     <div>
-      <div style={{ fontSize: 12, marginBottom: 6, fontWeight: 600, color: "var(--tge-color-primary)" }}>Plataforma · solo superadmin</div>
-      <h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.05, color: "var(--tge-color-primary)" }}>Paquetes, precios y módulos</h1>
-      <p className="muted" style={{ margin: "6px 0 0" }}>
+      <div className="text-12 mb-6 fw-600 c-primary">Plataforma · solo superadmin</div>
+      <h1 className="m-0 text-44 lh-1_05 c-primary">Paquetes, precios y módulos</h1>
+      <p className="muted m-6-0-0">
         Lo que se apaga aquí también se bloquea en el servidor. Página pública de precios: <a href="/planes" target="_blank">/planes</a>.
       </p>
     </div>
   );
-  const status = msg && <div role="status" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: msg.bad ? "var(--tge-color-danger-soft)" : "var(--tge-color-success-soft)", color: msg.bad ? "var(--tge-color-danger)" : "var(--tge-color-success)" }}>{msg.t}</div>;
+  const status = <Aviso msg={msg} />;
 
-  if (!data) return <>{head}{status ?? <div className="muted">Cargando…</div>}</>;
-  if (!data.configured) return <>{head}{status}<div className="blueprint" style={{ padding: 20 }}>{data.message}</div></>;
+  if (!data) return <>{head}{msg?.bad ? <ErrorCarga mensaje={msg.t} onReintentar={() => { setMsg(null); load(); }} /> : <Cargando etiqueta="Cargando el panel" />}</>;
+  if (!data.configured) return <>{head}{status}<div className="blueprint p-20">{data.message}</div></>;
 
   const { modules, core, overrides, enabled } = data;
   const setD = (i: number, patch: Partial<Draft>) => setDrafts((d) => d.map((x, k) => (k === i ? { ...x, ...patch } : x)));
@@ -69,9 +70,9 @@ export default function Plataforma() {
       {head}
       {status}
 
-      <section className="blueprint" style={{ padding: 18, display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
-        <div style={{ flex: "1 1 260px", display: "flex", flexDirection: "column", gap: 4 }}>
-          <label htmlFor="pl-cur" style={lab}>Paquete contratado en esta instalación</label>
+      <section className="blueprint p-18 flex flex-wrap gap-12 items-end">
+        <div className="flex-1-1-260 flex flex-col gap-4">
+          <label htmlFor="pl-cur" className="label-strong">Paquete contratado en esta instalación</label>
           <select id="pl-cur" className="input" value={current} onChange={(e) => setCurrent(e.target.value)}>
             <option value="">Sin paquete asignado (todo encendido)</option>
             {data.plans.map((p) => <option key={p.code} value={p.code}>{p.name}{p.active ? "" : " (inactivo)"}</option>)}
@@ -81,24 +82,24 @@ export default function Plataforma() {
           onClick={() => put({ action: "subscription", planCode: current || null }, "Paquete de la instalación actualizado.")}>Guardar paquete</button>
       </section>
 
-      <section className="blueprint" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 6 }}>
-        <div style={lab}>Cobro con Stripe</div>
+      <section className="blueprint p-18 flex flex-col gap-6">
+        <div className="label-strong">Cobro con Stripe</div>
         {!data.stripe ? <div className="muted">Sin configurar: faltan las llaves de Stripe en las variables de entorno.</div>
           : !data.billing?.subscriptionId ? <div className="muted">Configurado. Esta instalación aún no tiene una suscripción pagada.</div>
           : <div>
               Suscripción <b>{data.billing.status}</b> · paquete {data.plans.find((p) => p.code === data.billing?.planCode)?.name ?? data.billing.planCode ?? "—"}
               {data.billing.periodEnd && <> · {data.billing.cancelAtPeriodEnd ? "termina" : "siguiente cobro"} {new Date(data.billing.periodEnd).toLocaleDateString("es-MX")}</>}
               {data.billing.status && !["active", "trialing"].includes(data.billing.status) &&
-                <div style={{ color: "var(--tge-color-danger)", fontSize: 14, marginTop: 4 }}>El pago no está al corriente. Los módulos no se apagan solos: decide aquí si cambias el paquete.</div>}
+                <div className="c-danger text-14 mt-4">El pago no está al corriente. Los módulos no se apagan solos: decide aquí si cambias el paquete.</div>}
             </div>}
-        <div className="muted" style={{ fontSize: 13 }}>El cobro usa el precio vigente de cada paquete. Cambiar un precio no modifica suscripciones ya pagadas.</div>
+        <div className="muted text-13">El cobro usa el precio vigente de cada paquete. Cambiar un precio no modifica suscripciones ya pagadas.</div>
       </section>
 
-      <h2 style={{ fontSize: 26, color: "var(--tge-color-primary)", margin: "8px 0 0" }}>Paquetes y precios</h2>
-      <p className="muted" style={{ margin: 0 }}>Deja un precio vacío para que ese periodo diga «Precio por definir». El cliente elige pagar al mes o al año.</p>
+      <h2 className="text-26 c-primary m-8-0-0">Paquetes y precios</h2>
+      <p className="muted m-0">Deja un precio vacío para que ese periodo diga «Precio por definir». El cliente elige pagar al mes o al año.</p>
       {drafts.map((p, i) => (
-        <section key={p.isNew ? `new-${i}` : p.code} className="blueprint" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
+        <section key={p.isNew ? `new-${i}` : p.code} className="blueprint p-18 flex flex-col gap-12">
+          <div className="flex flex-wrap gap-12 items-end">
             {p.isNew && <Field id={`c${i}`} label="Clave (minúsculas)" w="1 1 140px"><input id={`c${i}`} className="input" value={p.code} onChange={(e) => setD(i, { code: e.target.value })} placeholder="p. ej. corporativo" /></Field>}
             <Field id={`n${i}`} label="Nombre" w="1 1 160px"><input id={`n${i}`} className="input" value={p.name} onChange={(e) => setD(i, { name: e.target.value })} /></Field>
             <Field id={`pm${i}`} label="Precio mensual (MXN)" w="1 1 140px"><input id={`pm${i}`} className="input" inputMode="decimal" placeholder="Por definir" value={p.priceMonth} onChange={(e) => setD(i, { priceMonth: e.target.value.replace(/[^\d.]/g, "") })} /></Field>
@@ -107,23 +108,23 @@ export default function Plataforma() {
             <Field id={`o${i}`} label="Orden" w="0 1 80px"><input id={`o${i}`} className="input" type="number" value={p.sortOrder} onChange={(e) => setD(i, { sortOrder: Number(e.target.value) })} /></Field>
           </div>
           <Field id={`d${i}`} label="Descripción" w="1 1 100%"><input id={`d${i}`} className="input" value={p.description ?? ""} onChange={(e) => setD(i, { description: e.target.value })} /></Field>
-          <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-            <legend style={lab}>Módulos incluidos</legend>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: "4px 16px", marginTop: 6 }}>
+          <fieldset className="border-0 p-0 m-0">
+            <legend className="label-strong">Módulos incluidos</legend>
+            <div className="grid cols-fill-220 gap-4-16 mt-6">
               {modules.map((m) => (
-                <label key={m.id} title={m.desc} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14, cursor: core.includes(m.id) ? "default" : "pointer" }}>
+                <label key={m.id} title={m.desc} className={core.includes(m.id) ? "flex gap-8 items-center text-14" : "flex gap-8 items-center text-14 cursor-pointer"}>
                   <input type="checkbox" checked={core.includes(m.id) || p.modules.includes(m.id)} disabled={core.includes(m.id)}
-                    onChange={() => toggleMod(i, m.id)} style={{ accentColor: "var(--tge-color-primary)", width: 16, height: 16 }} />
+                    onChange={() => toggleMod(i, m.id)} className="accent-primary w-16 h-16" />
                   {m.label}{core.includes(m.id) ? " (siempre)" : ""}
                 </label>
               ))}
             </div>
           </fieldset>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
-            <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14 }}>
-              <input type="checkbox" checked={p.active} onChange={(e) => setD(i, { active: e.target.checked })} style={{ accentColor: "var(--tge-color-primary)", width: 16, height: 16 }} />
+          <div className="flex flex-wrap gap-12 items-center justify-between">
+            <label className="flex gap-8 items-center text-14">
+              <input type="checkbox" checked={p.active} onChange={(e) => setD(i, { active: e.target.checked })} className="accent-primary w-16 h-16" />
               Visible en la página de precios</label>
-            <span className="muted" style={{ fontSize: 14 }}>Se mostrará: <b>{priceLabel(fromDraft(p))}</b></span>
+            <span className="muted text-14">Se mostrará: <b>{priceLabel(fromDraft(p))}</b></span>
             <button className="btn btn-primary" disabled={busy}
               onClick={() => put({ action: "plan", plan: fromDraft(p) }, `Paquete ${p.name || p.code} guardado.`)}>
               Guardar paquete</button>
@@ -132,10 +133,10 @@ export default function Plataforma() {
       ))}
       <div><button className="btn btn-secondary" onClick={addPlan} disabled={busy}>Agregar paquete</button></div>
 
-      <h2 style={{ fontSize: 26, color: "var(--tge-color-primary)", margin: "8px 0 0" }}>Módulos en esta instalación</h2>
-      <p className="muted" style={{ margin: 0 }}>Por defecto cada módulo sigue al paquete contratado. Aquí puedes encenderlo o apagarlo solo para esta instalación.</p>
-      <div className="blueprint" style={{ padding: 16, overflowX: "auto" }}>
-        <table className="table" style={{ minWidth: 560 }}>
+      <h2 className="text-26 c-primary m-8-0-0">Módulos en esta instalación</h2>
+      <p className="muted m-0">Por defecto cada módulo sigue al paquete contratado. Aquí puedes encenderlo o apagarlo solo para esta instalación.</p>
+      <div className="blueprint p-16 overflow-x-auto">
+        <table className="table min-w-560">
           <thead><tr><th>Módulo</th><th>Ajuste</th><th>Estado actual</th></tr></thead>
           <tbody>
             {modules.map((m) => {
@@ -143,16 +144,16 @@ export default function Plataforma() {
               const on = enabled.includes(m.id);
               return (
                 <tr key={m.id}>
-                  <td><div style={{ fontWeight: 600 }}>{m.label}</div><div className="muted" style={{ fontSize: 13 }}>{m.desc}</div></td>
+                  <td><div className="fw-600">{m.label}</div><div className="muted text-13">{m.desc}</div></td>
                   <td>
                     {core.includes(m.id) ? <span className="muted">Siempre encendido</span> : (
-                      <select className="input" aria-label={`Ajuste de ${m.label}`} value={mode} disabled={busy} style={{ width: "auto" }}
+                      <select className="input w-auto" aria-label={`Ajuste de ${m.label}`} value={mode} disabled={busy}
                         onChange={(e) => put({ action: "override", module: m.id, mode: e.target.value }, `Módulo ${m.label} actualizado.`)}>
                         <option value="plan">Según paquete</option><option value="on">Encendido</option><option value="off">Apagado</option>
                       </select>
                     )}
                   </td>
-                  <td><span className="chip" style={{ background: on ? "var(--tge-color-success-soft)" : "var(--tge-color-danger-soft)", color: on ? "var(--tge-color-success)" : "var(--tge-color-danger)" }}>{on ? "Encendido" : "Apagado"}</span></td>
+                  <td><span className={on ? "chip chip-success" : "chip chip-danger"}>{on ? "Encendido" : "Apagado"}</span></td>
                 </tr>
               );
             })}
@@ -164,5 +165,5 @@ export default function Plataforma() {
 }
 
 function Field({ id, label, w, children }: { id: string; label: string; w: string; children: React.ReactNode }) {
-  return <div style={{ flex: w, display: "flex", flexDirection: "column", gap: 4 }}><label htmlFor={id} style={lab}>{label}</label>{children}</div>;
+  return <div className="flex flex-col gap-4" style={{ flex: w }}><label htmlFor={id} className="label-strong">{label}</label>{children}</div>;
 }

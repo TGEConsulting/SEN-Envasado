@@ -38,7 +38,7 @@ export function computeHourly(rows: HRow[], starts: string[], goals: (number | n
   const R1 = sM ? sP / sM : null;
   const acc = { meta: n0(sM), pzs: n0(sP), diff: dn.length ? sg(sP - sM) : "—", rend: pct(R1), alm: n0(sA),
     paro: sPar + " min", bob: String(sB), tcb: sTcb + " min", trab: sT + " min" };
-  const base = "var(--color-accent)";
+  const base = "var(--tge-color-primary)";
   const kpis: HKpi[] = [
     { label: "Rendimiento", val: pct(R1), sub: dn.length ? dn.length + " horas capturadas" : "Sin captura", bar: sem(R1).c },
     { label: "Piezas empacadas", val: n0(sP), sub: "Meta " + n0(sM), bar: base },

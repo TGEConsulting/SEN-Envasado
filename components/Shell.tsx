@@ -8,6 +8,10 @@ import {
   type Role, type TabId,
 } from "@/lib/domain";
 import { pathOf, tabOfPath } from "@/lib/rutas";
+import {
+  Building2, ClipboardPen, CreditCard, Database, Factory, FileText, History, LayoutDashboard, LogOut,
+  Settings, Target, TrendingUp, Truck, Users as UsersIcon, type LucideIcon,
+} from "lucide-react";
 import Tablero, { type Mode } from "./Tablero";
 import Detalle from "./Detalle";
 import Users from "./Users";
@@ -20,10 +24,15 @@ import Focos from "./Focos";
 import Tendencia from "./Tendencia";
 import Plataforma from "./Plataforma";
 import Suscripcion from "./Suscripcion";
+import { Cargando } from "./Estados";
 
 const ORDER = ["tablero", "focos", "tend", "env", "ent", "cap", "datos", "rep", "bit", "config", "users", "pago", "plat"] as const;
 const GROUP: Record<string, number> = { tablero: 1, focos: 1, tend: 1, env: 2, ent: 2, cap: 3, datos: 3, rep: 3, bit: 3, config: 3, users: 3, pago: 4, plat: 4 };
 const MODES: Mode[] = ["dia", "mes", "dash"];
+const ICON: Record<string, LucideIcon> = {
+  tablero: LayoutDashboard, focos: Target, tend: TrendingUp, env: Factory, ent: Truck, cap: ClipboardPen, datos: Database,
+  rep: FileText, bit: History, config: Settings, users: UsersIcon, pago: CreditCard, plat: Building2,
+};
 
 // allowed: pestañas que el servidor ya filtró por rol y por paquete (las rutas de la API vuelven a revisarlo).
 // La pestaña sale de la dirección (/app/<sección>); el día y la vista del tablero van en ?dia= y ?vista=.
@@ -87,7 +96,7 @@ export default function Shell({ role, meId, allowed, superadmin, planName, canIm
   const DETAIL = ["ent", ...MACHINE_TABS] as TabId[];
   const isDetail = !!tab && DETAIL.includes(tab);
   const showDays = !!urlTab && ((tab === "tablero" && mode === "dia") || isDetail || tab === "rep" || tab === "focos" || tab === "tend");
-  const loading = <div className="muted" role="status">Cargando…</div>;
+  const loading = <Cargando tarjetas={3} />;
 
   return (
     <div className="shell">
@@ -103,7 +112,7 @@ export default function Shell({ role, meId, allowed, superadmin, planName, canIm
             </span>
             <span className="tag">{superadmin ? "Superadmin · plataforma" : ROLE_LABEL[role]}</span>
             {planName && <span className="tag tag-plan">Paquete {planName}</span>}
-            <button className="btn btn-secondary btn-sm" onClick={signOut}>Salir</button>
+            <button className="btn btn-secondary btn-sm" onClick={signOut}><LogOut size={16} aria-hidden="true" />Salir</button>
           </div>
           {showDays && (
             <div className="day-chips" role="group" aria-label="Día">
@@ -120,10 +129,11 @@ export default function Shell({ role, meId, allowed, superadmin, planName, canIm
           {prim.map((t, i) => {
             const active = !!urlTab && (t === "env" ? inEnv : t === tab);
             const newGroup = i > 0 && GROUP[t] !== GROUP[prim[i - 1]];
+            const Icon = ICON[t];
             return (
               <Link key={t} href={primHref(t)} aria-current={active ? "page" : undefined}
                 className={"nav-tab" + (newGroup ? " nav-tab-group" : "")}>
-                {labelOf(t)}
+                {Icon && <Icon size={16} aria-hidden="true" />}{labelOf(t)}
               </Link>
             );
           })}
