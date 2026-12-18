@@ -32,7 +32,7 @@ export default function AltaPrueba({ days }: { days: number }) {
     const r = await post("/api/prueba/registro", f);
     if (!r.ok) return setMsg({ t: r.j.error ?? "No se pudo registrar.", bad: true });
     setDevCode(r.j.devCode); setCode(""); setStep("codigo");
-    setMsg({ t: `Enviamos un código de 6 dígitos a ${f.email}. Vale por 15 minutos.` });
+    setMsg({ t: `Enviamos un código de 6 dígitos a ${f.email}; vale por 15 minutos. Si ese correo ya tenía cuenta, te llega un aviso para iniciar sesión.` });
   });
   const verify = () => run(async () => {
     if (pw !== pw2) return setMsg({ t: "Las contraseñas no coinciden.", bad: true });
