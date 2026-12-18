@@ -1,9 +1,16 @@
-import { sql } from "./db";
+import { mainDb, tenantDb, type Db } from "./db";
+import { tenantOfEmail } from "./trials";
 import { hashCode } from "./auth";
 
 // Valida el código (máx. 5 intentos, 15 min). Devuelve el rol de la invitación si es correcto.
+// Base de la cuenta a la que pertenece el correo: la de prueba (directorio) o la instalación principal.
+export async function dbForEmail(email: string): Promise<{ db: Db; tenant: string | null }> {
+  const tenant = await tenantOfEmail(email);
+  return { db: tenant ? tenantDb(tenant) : mainDb(), tenant };
+}
+
 export async function checkCode(email: string, code: string): Promise<{ ok: true; role: string } | { ok: false; msg: string }> {
-  const db = sql();
+  const { db } = await dbForEmail(email);
   const rows = await db`select code_hash, expires_at, attempts from activation_codes where email = ${email}`;
   const r = rows[0];
   const bad = { ok: false as const, msg: "Código incorrecto o vencido. Pide uno nuevo." };

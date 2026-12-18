@@ -1,6 +1,6 @@
 // Abre el pago de Stripe (Checkout en modo suscripción) para el paquete elegido, al precio vigente que guardó el superadmin.
 import { NextResponse } from "next/server";
-import { sql } from "@/lib/db";
+import { mainDb, sql } from "@/lib/db";
 import { body, fail } from "@/lib/http";
 import { authorize } from "@/lib/access";
 import { loadPlans } from "@/lib/plans";
@@ -29,8 +29,12 @@ export async function POST(req: Request) {
   const st = stripe();
   let customer = billing.customerId;
   if (!customer) {
-    customer = (await st.customers.create({ email: s.email, description: "SEN · Sistema de Envasado" })).id;
+    // En una cuenta de prueba el cliente de Stripe queda ligado a esa cuenta: el webhook lo usa para saber a quién aplicar el pago.
+    customer = (await st.customers.create({
+      email: s.email, description: "SEN · Sistema de Envasado", ...(s.tenant ? { metadata: { sen_cuenta: s.tenant } } : {}),
+    })).id;
     await saveCustomer(db, customer);
+    if (s.tenant) await mainDb()`update trial_signups set stripe_customer_id = ${customer}, updated_at = now() where tenant_schema = ${s.tenant}`;
   }
   const price = await ensurePrice(st, plan, period);
   const tax = process.env.STRIPE_AUTOMATIC_TAX === "1";

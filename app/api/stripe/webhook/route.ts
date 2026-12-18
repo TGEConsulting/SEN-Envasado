@@ -2,7 +2,9 @@
 // y avisa de disputas, reembolsos y alertas de fraude. La firma se verifica antes de leer nada.
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { sql } from "@/lib/db";
+import { mainDb, tenantDb, type Db } from "@/lib/db";
+import { isTenant } from "@/lib/session-cookie";
+import { markContracted } from "@/lib/trials";
 import { fail } from "@/lib/http";
 import { loadBilling, logBillingAlert, syncSubscription } from "@/lib/billing";
 import { idOf, stripe } from "@/lib/stripe";
@@ -18,16 +20,37 @@ export async function POST(req: Request) {
   try { event = st.webhooks.constructEvent(raw, req.headers.get("stripe-signature") ?? "", secret); }
   catch { return fail("Firma no válida.", 400); }
 
-  const db = sql();
-  if ((await db`select 1 from stripe_events where id = ${event.id}`)[0]) return NextResponse.json({ received: true, duplicate: true });
+  const main = mainDb();
+  if ((await main`select 1 from stripe_events where id = ${event.id}`)[0]) return NextResponse.json({ received: true, duplicate: true });
+
+  // ¿De qué cuenta es este cliente de Stripe? Una cuenta de prueba guarda su cliente en trial_signups; si no, es la instalación principal.
+  const dbFor = async (customer: string | null): Promise<{ db: Db; tenant: string | null }> => {
+    if (customer) {
+      const t = (await main`select tenant_schema from trial_signups where stripe_customer_id = ${customer}`.catch(() => []))[0]?.tenant_schema;
+      if (isTenant(t)) return { db: tenantDb(t), tenant: t };
+    }
+    return { db: main, tenant: null };
+  };
+  const cust = (x: unknown) => idOf(x as string | { id: string } | null);
+  // Sincroniza y, en una cuenta de prueba, deja registrado que contrató (para la lista del superadmin).
+  const sync = async (customer: string | null, subscriptionId: string) => {
+    const { db, tenant } = await dbFor(customer);
+    await syncSubscription(db, st, subscriptionId);
+    if (tenant) {
+      const plan = (await db`select plan_code from subscription`)[0]?.plan_code;
+      if (plan) await markContracted(tenant, String(plan));
+    }
+  };
 
   // Una disputa, reembolso o alerta de fraude se resuelve a su cargo → cliente; solo cuenta si es el cliente de esta instalación.
   const alertFor = async (chargeRef: string | { id: string } | null, what: string, detail: string) => {
-    const b = await loadBilling(db);
     const chargeId = idOf(chargeRef);
-    if (!b?.customerId || !chargeId) return;
+    if (!chargeId) return;
     const charge = await st.charges.retrieve(chargeId);
-    if (idOf(charge.customer as string | { id: string } | null) === b.customerId) await logBillingAlert(db, what, detail);
+    const customer = cust(charge.customer);
+    const { db } = await dbFor(customer);
+    const b = await loadBilling(db);
+    if (b?.customerId && customer === b.customerId) await logBillingAlert(db, what, detail);
   };
 
   switch (event.type) {
@@ -35,7 +58,7 @@ export async function POST(req: Request) {
     case "checkout.session.async_payment_succeeded": {
       const cs = event.data.object;
       const sub = idOf(cs.subscription as string | { id: string } | null);
-      if (cs.mode === "subscription" && sub) await syncSubscription(db, st, sub);
+      if (cs.mode === "subscription" && sub) await sync(cust(cs.customer), sub);
       break;
     }
     case "customer.subscription.created":
@@ -43,14 +66,15 @@ export async function POST(req: Request) {
     case "customer.subscription.deleted":
     case "customer.subscription.paused":
     case "customer.subscription.resumed":
-      await syncSubscription(db, st, event.data.object.id);
+      await sync(cust(event.data.object.customer), event.data.object.id);
       break;
     case "invoice.paid":
     case "invoice.payment_failed": {
       const inv = event.data.object;
       const sub = idOf(inv.parent?.subscription_details?.subscription ?? null);
-      if (sub) await syncSubscription(db, st, sub);
+      if (sub) await sync(cust(inv.customer), sub);
       if (event.type === "invoice.payment_failed") {
+        const { db } = await dbFor(cust(inv.customer));
         const b = await loadBilling(db);
         if (b?.customerId && idOf(inv.customer as string | { id: string } | null) === b.customerId)
           await logBillingAlert(db, "Pago fallido", `No se pudo cobrar ${(inv.amount_due / 100).toFixed(2)} ${inv.currency.toUpperCase()}`);
@@ -69,6 +93,6 @@ export async function POST(req: Request) {
     default:
       break;
   }
-  await db`insert into stripe_events (id, type) values (${event.id}, ${event.type}) on conflict (id) do nothing`;
+  await main`insert into stripe_events (id, type) values (${event.id}, ${event.type}) on conflict (id) do nothing`;
   return NextResponse.json({ received: true });
 }

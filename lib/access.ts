@@ -1,19 +1,32 @@
 // Control de acceso en el servidor: sesión + rol + módulo del paquete contratado.
 // Cada ruta de la API pasa por authorize(); una sección apagada en el paquete responde 403 aunque se llame directo a la API.
 import { NextResponse } from "next/server";
-import { sql } from "./db";
+import { currentTenant, sql } from "./db";
 import { getSession, missingTable, type Session } from "./auth";
 import { fail } from "./http";
 import { BLOCKED_MSG, CORE_MODULES, MODULE_IDS, TAB_MODULE, type ModuleId } from "./modules";
 import { ROLES, type TabId } from "./domain";
+import { TRIAL_ENDED_MSG, trialFor, type TrialView } from "./trials";
 
 type Db = ReturnType<typeof sql>;
 export type Plan = { code: string; name: string };
-export type Entitlements = { plan: Plan | null; enabled: ModuleId[]; configured: boolean };
+// trial: periodo de prueba de una cuenta de prueba (null en la instalación principal).
+export type Entitlements = { plan: Plan | null; enabled: ModuleId[]; configured: boolean; trial: TrialView | null; trialEnded: boolean };
 
 // Módulos encendidos en esta instalación: los del paquete asignado, con los ajustes que el superadmin haya forzado.
 // Sin paquete asignado (o antes de aplicar la migración) todo queda encendido, igual que antes de este cambio.
+// En una cuenta de prueba sin paquete contratado: todo encendido durante la prueba; al vencer, todo apagado
+// (solo queda la pestaña Suscripción para contratar).
 export async function loadEntitlements(db: Db = sql()): Promise<Entitlements> {
+  const tenant = await currentTenant();
+  const ent = await baseEntitlements(db);
+  if (!tenant) return ent;
+  const trial = await trialFor(tenant);
+  const trialEnded = !ent.plan && (!trial || trial.expired);
+  return { ...ent, trial, trialEnded, enabled: trialEnded ? [] : ent.enabled };
+}
+
+async function baseEntitlements(db: Db): Promise<Entitlements> {
   try {
     const [sub, mods, ovr] = await db.transaction([
       db`select s.plan_code as code, p.name from subscription s join plans p on p.code = s.plan_code`,
@@ -25,10 +38,10 @@ export async function loadEntitlements(db: Db = sql()): Promise<Entitlements> {
     for (const o of ovr) (o.enabled ? on.add(o.module as ModuleId) : on.delete(o.module as ModuleId));
     for (const c of CORE_MODULES) on.add(c);
     if (!on.has("datos")) on.delete("importacion"); // importar escribe en los programas: depende de Programas y entregas
-    return { plan, enabled: MODULE_IDS.filter((m) => on.has(m)), configured: true };
+    return { plan, enabled: MODULE_IDS.filter((m) => on.has(m)), configured: true, trial: null, trialEnded: false };
   } catch (e) {
     if (!missingTable(e)) throw e;
-    return { plan: null, enabled: [...MODULE_IDS], configured: false };
+    return { plan: null, enabled: [...MODULE_IDS], configured: false, trial: null, trialEnded: false };
   }
 }
 
@@ -40,7 +53,8 @@ export async function authorize(roles: readonly string[] | "any", module: Module
   if (!s) return fail("No autorizado.", 401);
   if (roles !== "any" && !roles.includes(s.role)) return fail("No autorizado.", 403);
   if (module && !s.superadmin) {
-    const { enabled } = await loadEntitlements();
+    const { enabled, trialEnded } = await loadEntitlements();
+    if (trialEnded) return fail(TRIAL_ENDED_MSG, 402);
     if (!enabled.includes(module)) return fail(BLOCKED_MSG, 403);
   }
   return s;

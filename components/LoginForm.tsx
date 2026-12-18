@@ -92,6 +92,9 @@ export default function LoginForm() {
                 ¿Recibiste una invitación y aún no tienes contraseña?{" "}
                 <a href="#" onClick={(e) => { e.preventDefault(); switchMode("activate"); }} style={{ fontWeight: 600 }}>Activa tu cuenta</a>
               </div>
+              <div className="muted" style={{ fontSize: 14 }}>
+                ¿Tu empresa aún no usa SEN? <Link href="/prueba" style={{ fontWeight: 600 }}>Crea una cuenta de prueba gratis</Link>
+              </div>
             </>)}
 
             {mode === "activate" && step === "email" && (<>
