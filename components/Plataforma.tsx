@@ -4,6 +4,7 @@
 // La API /api/plataforma rechaza a cualquier otra sesión; esta pantalla solo se muestra al superadmin.
 import { useCallback, useEffect, useState } from "react";
 import { priceLabel, type PlanView } from "@/lib/plan-format";
+import AltasPrueba from "./AltasPrueba";
 
 type Mod = { id: string; label: string; desc: string };
 type Data =
@@ -159,6 +160,7 @@ export default function Plataforma() {
           </tbody>
         </table>
       </div>
+      <AltasPrueba />
     </>
   );
 }

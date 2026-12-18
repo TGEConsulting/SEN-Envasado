@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
-import { sql } from "@/lib/db";
 import { body, fail } from "@/lib/http";
 import { hashCode, newCode, normEmail, validEmail } from "@/lib/auth";
 import { sendActivationCode } from "@/lib/mail";
+import { dbForEmail } from "@/lib/code-check";
 
 // Respuesta idéntica exista o no la invitación, para no revelar qué correos están invitados.
 export async function POST(req: Request) {
   const email = normEmail((await body(req)).email);
   if (!validEmail(email)) return fail("Escribe un correo válido.");
-  const db = sql();
+  const { db } = await dbForEmail(email);
   const rows = await db`select role from users where email = ${email} and status = 'invitado'`;
   let devCode: string | undefined;
   if (rows[0]) {

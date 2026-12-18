@@ -6,7 +6,8 @@ import { periodLabel, type Period, type PlanView } from "@/lib/plan-format";
 import { MODULES } from "@/lib/modules";
 
 type Billing = { customerId: string | null; subscriptionId: string | null; planCode: string | null; status: string | null; periodEnd: string | null; cancelAtPeriodEnd: boolean };
-type Data = { ready: boolean; stripe: boolean; plans: PlanView[]; billing: Billing | null; current: string | null };
+type Trial = { start: string; end: string; daysLeft: number; expired: boolean; contracted: boolean };
+type Data = { ready: boolean; stripe: boolean; plans: PlanView[]; billing: Billing | null; current: string | null; trial?: Trial | null; trialEnded?: boolean };
 
 const STATUS: Record<string, [string, boolean]> = {
   active: ["Activa", true], trialing: ["En periodo de prueba", true], past_due: ["Pago vencido", false],
@@ -56,6 +57,13 @@ export default function Suscripcion() {
         <h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.05, color: "#0d4884" }}>Suscripción</h1>
       </div>
       {msg && <div role="status" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: msg.bad ? "#fde3e8" : "#e8f5d6", color: msg.bad ? "#9a0022" : "#2f5f0b" }}>{msg.t}</div>}
+      {data?.trial && !data.current && (
+        <div role="status" style={{ padding: 12, fontSize: 14, borderRadius: 10, background: data.trial.expired ? "#FEF3E2" : "#E6EEF7", color: data.trial.expired ? "#B45309" : "#003A71" }}>
+          {data.trial.expired
+            ? `Tu prueba gratis terminó el ${fecha(data.trial.end)}. Contrata un paquete para seguir usando SEN; tus datos se conservan.`
+            : `Estás en tu prueba gratis: te ${data.trial.daysLeft === 1 ? "queda 1 día" : `quedan ${data.trial.daysLeft} días`} (termina el ${fecha(data.trial.end)}). Puedes contratar un paquete cuando quieras.`}
+        </div>
+      )}
       {!data ? <div className="muted">Cargando…</div> : !data.ready || !data.stripe ? (
         <div className="blueprint" style={{ padding: 20 }}>El pago en línea aún no está disponible. Para contratar o cambiar de paquete, contacta a TGE Consulting.</div>
       ) : (

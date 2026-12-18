@@ -37,7 +37,7 @@ export default function Landing() {
               Captura el empaque de cada máquina, compáralo con el programa y entérate al momento de lo que se está quedando atrás.
             </p>
             <div><Link className="btn btn-primary" href="/login">Ingresar con mi correo</Link></div>
-            <div style={{ fontSize: 13 }} className="muted">El acceso es solo por invitación.</div>
+            <div style={{ fontSize: 13 }} className="muted">¿Aún no usas SEN? <Link href="/prueba" style={{ fontWeight: 600 }}>Pruébalo gratis</Link> con tu correo.</div>
           </div>
           <div style={{ border: "2px solid #0d4884", borderRadius: 16, padding: 16, background: "#f6faff", display: "flex", flexDirection: "column", gap: 12 }}>
             <div style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 18, color: "#0d4884" }}>Jornada vie 16/oct</div>
