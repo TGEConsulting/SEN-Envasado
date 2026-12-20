@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Check, Dot } from "lucide-react";
 
 type Mode = "signin" | "activate";
 type Step = "email" | "code" | "pass";
@@ -11,8 +12,6 @@ async function post(url: string, data: unknown) {
   const j = await res.json().catch(() => ({}));
   return { ok: res.ok, j };
 }
-const label: React.CSSProperties = { fontSize: 14, fontWeight: 600, color: "#0d4884" };
-const h1: React.CSSProperties = { margin: 0, fontSize: 44, lineHeight: 1.05, color: "#0d4884" };
 const rules = (pw: string) => [
   { ok: pw.length >= 8, t: "Al menos 8 caracteres" },
   { ok: /[A-Za-z]/.test(pw), t: "Una letra" },
@@ -55,98 +54,97 @@ export default function LoginForm() {
     r.ok ? go() : setErr(r.j.error ?? "No se pudo crear la cuenta.");
   });
 
-  const Err = () => err ? <div role="alert" style={{ padding: 12, fontSize: 14, background: "#fde3e8", color: "#9a0022", borderRadius: 10 }}>{err}</div> : null;
+  const Err = () => err ? <div role="alert" className="p-12 text-14 bg-danger-soft c-danger rounded-10">{err}</div> : null;
   const tabBtn = (m: Mode, text: string) => (
     <button type="button" onClick={() => switchMode(m)} aria-pressed={mode === m}
-      style={{ cursor: "pointer", flex: 1, font: "inherit", fontSize: 15, fontWeight: 600, padding: "12px 8px", border: 0,
-        background: mode === m ? "#0d4884" : "#fff", color: mode === m ? "#fff" : "#0d4884" }}>{text}</button>
+      className="toggle-solid toggle-flat flex-1 text-15 fw-600 p-12-8">{text}</button>
   );
 
   return (
-    <div style={{ minHeight: "100vh", padding: "16px 16px 48px" }}>
-      <div className="blueprint" style={{ maxWidth: 1280, margin: "0 auto", overflow: "hidden", borderRadius: 18 }}>
+    <div className="min-h-100vh p-16-16-48">
+      <div className="blueprint max-w-1280 m-0-auto overflow-hidden rounded-18">
         <div className="stripe" />
-        <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 28 }}>
-          <img src="/logo-color.png" alt="La Quinta" style={{ height: 56, width: "auto" }} />
+        <header className="flex items-center justify-between gap-12 p-28">
+          <img src="/logo-color.png" alt="La Quinta" className="h-56 w-auto" />
           <Link className="btn btn-secondary" href="/">Volver</Link>
         </header>
-        <div style={{ display: "flex", justifyContent: "center", padding: "0 28px 40px" }}>
-          <form onSubmit={(e) => e.preventDefault()} style={{ width: 440, maxWidth: "100%", display: "flex", flexDirection: "column", gap: 18 }}>
-            <div style={{ display: "flex", border: "2px solid #0d4884", borderRadius: 12, overflow: "hidden" }}>
+        <div className="flex justify-center p-0-28-40">
+          <form onSubmit={(e) => e.preventDefault()} className="w-440 max-w-full flex flex-col gap-18">
+            <div className="flex border-2-primary rounded-12 overflow-hidden">
               {tabBtn("signin", "Iniciar sesión")}{tabBtn("activate", "Activar invitación")}
             </div>
 
             {mode === "signin" && (<>
-              <h1 style={h1}>Ingresar a SEN</h1>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                <label htmlFor="em" style={label}>Correo electrónico</label>
+              <h1 className="login-title">Ingresar a SEN</h1>
+              <div className="flex flex-col gap-6">
+                <label htmlFor="em" className="label-strong-14">Correo electrónico</label>
                 <input id="em" className="input" type="email" autoComplete="username" placeholder="nombre@laquinta.mx" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                <label htmlFor="pw" style={label}>Contraseña</label>
+              <div className="flex flex-col gap-6">
+                <label htmlFor="pw" className="label-strong-14">Contraseña</label>
                 <input id="pw" className="input" type="password" autoComplete="current-password" placeholder="Tu contraseña" value={pw} onChange={(e) => setPw(e.target.value)} />
               </div>
               <Err />
-              <button className="btn btn-primary" style={{ width: "100%" }} disabled={busy} onClick={signin} type="submit">Entrar</button>
-              <div className="muted" style={{ fontSize: 14 }}>
+              <button className="btn btn-primary w-full" disabled={busy} onClick={signin} type="submit">Entrar</button>
+              <div className="muted text-14">
                 ¿Recibiste una invitación y aún no tienes contraseña?{" "}
-                <a href="#" onClick={(e) => { e.preventDefault(); switchMode("activate"); }} style={{ fontWeight: 600 }}>Activa tu cuenta</a>
+                <a href="#" onClick={(e) => { e.preventDefault(); switchMode("activate"); }} className="fw-600">Activa tu cuenta</a>
               </div>
             </>)}
 
             {mode === "activate" && step === "email" && (<>
-              <h1 style={h1}>Activa tu cuenta</h1>
-              <p style={{ margin: 0 }}>Escribe el correo al que llegó tu invitación. Te enviaremos un código de 6 dígitos.</p>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                <label htmlFor="em2" style={label}>Correo electrónico</label>
+              <h1 className="login-title">Activa tu cuenta</h1>
+              <p className="m-0">Escribe el correo al que llegó tu invitación. Te enviaremos un código de 6 dígitos.</p>
+              <div className="flex flex-col gap-6">
+                <label htmlFor="em2" className="label-strong-14">Correo electrónico</label>
                 <input id="em2" className="input" type="email" placeholder="nombre@laquinta.mx" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
               <Err />
-              <button className="btn btn-primary" style={{ width: "100%" }} disabled={busy} onClick={sendCode} type="submit">Enviar código</button>
+              <button className="btn btn-primary w-full" disabled={busy} onClick={sendCode} type="submit">Enviar código</button>
             </>)}
 
             {mode === "activate" && step === "code" && (<>
-              <h1 style={h1}>Escribe tu código</h1>
-              <p style={{ margin: 0 }}>Si <strong>{email}</strong> tiene una invitación, enviamos un código. Vale por 15 minutos.</p>
+              <h1 className="login-title">Escribe tu código</h1>
+              <p className="m-0">Si <strong>{email}</strong> tiene una invitación, enviamos un código. Vale por 15 minutos.</p>
               {devCode && (
-                <div style={{ border: "2px dashed #9fc6e8", borderRadius: 14, padding: 14, background: "#f6faff" }}>
-                  <div className="muted" style={{ fontSize: 12, fontWeight: 600 }}>Solo desarrollo local: correo no configurado</div>
-                  <div style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 34, letterSpacing: ".2em", color: "#0d4884" }}>{devCode}</div>
+                <div className="border-2-dashed-text-subtle rounded-14 p-14 bg-primary-soft">
+                  <div className="muted text-12 fw-600">Solo desarrollo local: correo no configurado</div>
+                  <div className="font-heading fw-700 text-34 tracking-2em c-primary">{devCode}</div>
                 </div>
               )}
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                <label htmlFor="cd" style={label}>Código de invitación</label>
-                <input id="cd" className="input" inputMode="numeric" maxLength={6} placeholder="000000" autoComplete="one-time-code"
-                  style={{ fontSize: 24, letterSpacing: ".3em", textAlign: "center" }} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+              <div className="flex flex-col gap-6">
+                <label htmlFor="cd" className="label-strong-14">Código de invitación</label>
+                <input id="cd" className="input text-24 tracking-3em text-center" inputMode="numeric" maxLength={6} placeholder="000000" autoComplete="one-time-code"
+ value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
               </div>
               <Err />
-              <button className="btn btn-primary" style={{ width: "100%" }} disabled={busy || code.length !== 6} onClick={checkCode} type="submit">Verificar código</button>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+              <button className="btn btn-primary w-full" disabled={busy || code.length !== 6} onClick={checkCode} type="submit">Verificar código</button>
+              <div className="flex flex-wrap gap-10">
                 <button type="button" className="btn btn-secondary" disabled={busy} onClick={sendCode}>Reenviar código</button>
                 <button type="button" className="btn btn-secondary" onClick={() => { setStep("email"); setErr(""); }}>Usar otro correo</button>
               </div>
             </>)}
 
             {mode === "activate" && step === "pass" && (<>
-              <h1 style={h1}>Crea tu contraseña</h1>
-              <p style={{ margin: 0 }}>Con ella entrarás a SEN como <strong>{role}</strong>.</p>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                <label htmlFor="n1" style={label}>Contraseña nueva</label>
+              <h1 className="login-title">Crea tu contraseña</h1>
+              <p className="m-0">Con ella entrarás a SEN como <strong>{role}</strong>.</p>
+              <div className="flex flex-col gap-6">
+                <label htmlFor="n1" className="label-strong-14">Contraseña nueva</label>
                 <input id="n1" className="input" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                <label htmlFor="n2" style={label}>Repite la contraseña</label>
+              <div className="flex flex-col gap-6">
+                <label htmlFor="n2" className="label-strong-14">Repite la contraseña</label>
                 <input id="n2" className="input" type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <div className="flex flex-col gap-4">
                 {rules(pw).map((r) => (
-                  <div key={r.t} style={{ fontSize: 14, color: r.ok ? "#2f5f0b" : "var(--color-neutral-700)" }}>
-                    <strong style={{ display: "inline-block", width: 18 }}>{r.ok ? "✓" : "•"}</strong>{r.t}
+                  <div key={r.t} className={r.ok ? "text-14 c-success flex items-center" : "text-14 c-text-muted flex items-center"}>
+                    {r.ok ? <Check size={16} aria-hidden="true" className="mr-4" /> : <Dot size={16} aria-hidden="true" className="mr-4" />}{r.t}<span className="sr-only">{r.ok ? " (cumple)" : " (falta)"}</span>
                   </div>
                 ))}
               </div>
               <Err />
-              <button className="btn btn-primary" style={{ width: "100%" }} disabled={busy} onClick={create} type="submit">Crear cuenta y entrar</button>
+              <button className="btn btn-primary w-full" disabled={busy} onClick={create} type="submit">Crear cuenta y entrar</button>
             </>)}
           </form>
         </div>
