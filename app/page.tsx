@@ -37,7 +37,7 @@ export default function Landing() {
               Captura el empaque de cada máquina, compáralo con el programa y entérate al momento de lo que se está quedando atrás.
             </p>
             <div><Link className="btn btn-primary" href="/login">Ingresar con mi correo</Link></div>
-            <div className="muted text-13">El acceso es solo por invitación.</div>
+            <div className="muted text-13">¿Aún no usas SEN? <Link href="/prueba" className="fw-600">Pruébalo gratis</Link> con tu correo.</div>
           </div>
           <div className="border-2-primary rounded-16 p-16 bg-primary-soft flex flex-col gap-12">
             <div className="font-heading fw-700 text-18 c-primary">Jornada vie 16/oct</div>

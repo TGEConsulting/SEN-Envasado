@@ -4,11 +4,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { periodLabel, type Period, type PlanView } from "@/lib/plan-format";
 import { MODULES } from "@/lib/modules";
+import pr from "./prueba.module.css";
 import Aviso from "./Aviso";
 import { Cargando } from "./Estados";
 
 type Billing = { customerId: string | null; subscriptionId: string | null; planCode: string | null; status: string | null; periodEnd: string | null; cancelAtPeriodEnd: boolean };
-type Data = { ready: boolean; stripe: boolean; plans: PlanView[]; billing: Billing | null; current: string | null };
+type Trial = { start: string; end: string; daysLeft: number; expired: boolean; contracted: boolean };
+type Data = { ready: boolean; stripe: boolean; plans: PlanView[]; billing: Billing | null; current: string | null; trial?: Trial | null; trialEnded?: boolean };
 
 const STATUS: Record<string, [string, boolean]> = {
   active: ["Activa", true], trialing: ["En periodo de prueba", true], past_due: ["Pago vencido", false],
@@ -58,6 +60,13 @@ export default function Suscripcion() {
         <h1 className="m-0 text-44 lh-1_05 c-primary">Suscripción</h1>
       </div>
       <Aviso msg={msg} />
+      {data?.trial && !data.current && (
+        <div role="status" className={`${pr.alert} ${data.trial.expired ? pr.warn : pr.info}`}>
+          {data.trial.expired
+            ? `Tu prueba gratis terminó el ${fecha(data.trial.end)}. Contrata un paquete para seguir usando SEN; tus datos se conservan.`
+            : `Estás en tu prueba gratis: te ${data.trial.daysLeft === 1 ? "queda 1 día" : `quedan ${data.trial.daysLeft} días`} (termina el ${fecha(data.trial.end)}). Puedes contratar un paquete cuando quieras.`}
+        </div>
+      )}
       {!data ? (msg?.bad ? null : <Cargando etiqueta="Cargando la suscripción" filas={2} />) : !data.ready || !data.stripe ? (
         <div className="blueprint p-20">El pago en línea aún no está disponible. Para contratar o cambiar de paquete, contacta a TGE Consulting.</div>
       ) : (
