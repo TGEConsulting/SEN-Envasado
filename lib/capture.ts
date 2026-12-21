@@ -68,7 +68,7 @@ export function compute(machine: string, rows: Row[], cfg: CaptureCfg) {
 
   const wr = items.filter((c) => isFinite(c.ret)), onT = wr.filter((c) => c.ret <= tol).length;
   const avgPeso = done.length ? done.reduce((a, c) => a + c.peso, 0) / done.length : NaN;
-  const acc2 = "var(--color-accent)";
+  const acc2 = "var(--tge-color-primary)";
   const kpis: Kpi[] = [
     ...(hasDowntime(machine) ? [{ label: "Paro por MTO.", val: sPar + " min", sub: sPar ? "Acumulado de la jornada" : "Sin paros registrados", bar: sPar > 60 ? A.c : acc2 }] : []),
     { label: "Cumplimiento de meta", val: sMt ? pct(sMp / sMt) : "—", sub: sMt ? `${n0(sMp)} de ${n0(sMt)} pzs.` : "Sin meta configurada", bar: sMt ? sem(sMp / sMt).c : acc2 },
