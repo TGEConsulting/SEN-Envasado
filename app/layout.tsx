@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./tge-tokens.css";
 import "./globals.css";
@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   title: "SEN · Sistema de Envasado",
   description: "Captura, programa y tablero del envasado de La Quinta.",
 };
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 // data-theme="light": SEN aún no tiene modo oscuro, así que se queda en claro aunque el equipo use tema oscuro.
 export default function RootLayout({ children }: { children: React.ReactNode }) {

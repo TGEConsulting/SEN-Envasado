@@ -200,6 +200,50 @@ table { font-variant-numeric: tabular-nums; }
 .mr-4 { margin-right: 4px; }
 @media (max-width: 640px) { .cols-2, .cols-3 { grid-template-columns: 1fr; } }
 
+/* Empresa de prueba */
+.demo-bar { max-width: 1280px; margin: 0 auto 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 16px; border-radius: var(--tge-radius-md); background: var(--tge-color-warning-soft); color: var(--tge-color-warning); font-size: 14px; }
+.demo-bar-title { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.demo-bar-roles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.demo-bar-label { font-weight: 600; margin-right: 2px; }
+.demo-role { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid var(--tge-color-warning); color: var(--tge-color-warning); background: var(--tge-color-surface); text-decoration: none; font-weight: 600; font-size: 13px; }
+.demo-role[aria-current="true"] { background: var(--tge-color-warning); color: var(--tge-color-on-primary); }
+.demo-menu { position: relative; }
+.demo-menu summary { list-style: none; }
+.demo-menu summary::-webkit-details-marker { display: none; }
+.demo-menu-list { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 240px; display: flex; flex-direction: column; padding: 8px; border: 2px solid var(--tge-color-primary); border-radius: var(--tge-radius-md); background: var(--tge-color-surface); box-shadow: 0 8px 24px rgba(13,72,132,.18); }
+.demo-menu-hint { padding: 4px 10px 8px; font-size: 12px; color: var(--tge-color-text-muted); }
+.demo-menu-item { display: flex; align-items: center; min-height: 44px; padding: 8px 10px; border-radius: 8px; text-decoration: none; font-weight: 600; color: var(--tge-color-primary); }
+.demo-menu-item:hover { background: var(--tge-color-primary-soft); }
+
+/* Celular y tableta: marco sin relleno de sobra, menú que se desliza, tablas con desplazamiento propio */
+html { -webkit-text-size-adjust: 100%; }
+@media (max-width: 1024px) {
+  .shell { padding: 10px 10px 40px; }
+  .shell-head { padding: 18px 18px 0; }
+  .shell-nav { padding: 10px 18px 0; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .nav-tab { flex: none; }
+  .machine-bar { padding: 10px 18px; flex-wrap: nowrap; overflow-x: auto; }
+  .machine-pill { flex: none; }
+  .shell-main { padding: 18px; }
+}
+@media (max-width: 640px) {
+  .shell { padding: 6px 6px 32px; }
+  .shell-head { padding: 14px 12px 0; gap: 10px; }
+  .shell-brand { gap: 10px; }
+  .shell-logo { height: 40px; }
+  .shell-name-sen { font-size: 24px; }
+  .shell-nav { padding: 8px 8px 0; }
+  .nav-tab { padding: 10px 10px; font-size: 15px; }
+  .nav-tab-group { margin-left: 4px; }
+  .machine-bar { padding: 8px 12px; }
+  .shell-main { padding: 12px; gap: 14px; }
+  .demo-bar { margin-bottom: 8px; padding: 8px 12px; }
+  .shell h1 { font-size: clamp(26px, 8vw, 36px) !important; }
+  .blueprint { border-radius: 12px; }
+  .btn { min-height: 44px; }
+  .demo-menu-list { left: auto; right: 0; }
+}
+
 /* Impresión: solo el reporte */
 @media print {
   body { background: var(--tge-color-surface); }

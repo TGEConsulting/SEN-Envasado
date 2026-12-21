@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
-  MACHINE_TABS, ROLE_LABEL, TAB_LABEL, dayChip,
+  MACHINE_TABS, ROLES, ROLE_LABEL, TAB_LABEL, dayChip,
   type Role, type TabId,
 } from "@/lib/domain";
 import { pathOf, tabOfPath } from "@/lib/rutas";
 import {
-  Building2, ClipboardPen, CreditCard, Database, Factory, FileText, History, LayoutDashboard, LogOut,
-  Settings, Target, TrendingUp, Truck, Users as UsersIcon, type LucideIcon,
+  Building2, ChevronDown, ClipboardPen, CreditCard, Database, Factory, FileText, History, LayoutDashboard, LogOut,
+  Presentation, Settings, Target, TrendingUp, Truck, Users as UsersIcon, type LucideIcon,
 } from "lucide-react";
 import Tablero, { type Mode } from "./Tablero";
 import Detalle from "./Detalle";
@@ -36,8 +36,9 @@ const ICON: Record<string, LucideIcon> = {
 
 // allowed: pestañas que el servidor ya filtró por rol y por paquete (las rutas de la API vuelven a revisarlo).
 // La pestaña sale de la dirección (/app/<sección>); el día y la vista del tablero van en ?dia= y ?vista=.
-export default function Shell({ role, meId, allowed, superadmin, planName, canImport, children }: {
-  role: Role; meId: number; allowed: TabId[]; superadmin: boolean; planName: string | null; canImport: boolean; children?: React.ReactNode;
+export default function Shell({ role, meId, allowed, superadmin, planName, canImport, demo = null, children }: {
+  role: Role; meId: number; allowed: TabId[]; superadmin: boolean; planName: string | null; canImport: boolean;
+  demo?: "prueba" | "lanzar" | null; children?: React.ReactNode;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -100,6 +101,17 @@ export default function Shell({ role, meId, allowed, superadmin, planName, canIm
 
   return (
     <div className="shell">
+      {demo === "prueba" && (
+        <div className="demo-bar" role="region" aria-label="Empresa de prueba">
+          <span className="demo-bar-title"><Presentation size={16} aria-hidden="true" />Empresa de prueba · datos ficticios</span>
+          <span className="demo-bar-roles" role="group" aria-label="Ver como">
+            <span className="demo-bar-label">Ver como</span>
+            {(Object.keys(ROLES) as Role[]).map((r) => (
+              <a key={r} href={`/api/demo/switch?rol=${encodeURIComponent(r)}`} className="demo-role" aria-current={r === role ? "true" : undefined}>{r}</a>
+            ))}
+          </span>
+        </div>
+      )}
       <div className="blueprint shell-frame">
         <div className="stripe shell-stripe" />
 
@@ -112,6 +124,17 @@ export default function Shell({ role, meId, allowed, superadmin, planName, canIm
             </span>
             <span className="tag">{superadmin ? "Superadmin · plataforma" : ROLE_LABEL[role]}</span>
             {planName && <span className="tag tag-plan">Paquete {planName}</span>}
+            {demo === "lanzar" && (
+              <details className="demo-menu">
+                <summary className="btn btn-secondary btn-sm"><Presentation size={16} aria-hidden="true" />Empresa de prueba<ChevronDown size={14} aria-hidden="true" /></summary>
+                <div className="demo-menu-list">
+                  <span className="demo-menu-hint">Abre otra pestaña con datos ficticios, como…</span>
+                  {(Object.keys(ROLES) as Role[]).map((r) => (
+                    <a key={r} href={`/api/demo/launch?rol=${encodeURIComponent(r)}`} target="_blank" rel="noopener" className="demo-menu-item">{ROLE_LABEL[r]}</a>
+                  ))}
+                </div>
+              </details>
+            )}
             <button className="btn btn-secondary btn-sm" onClick={signOut}><LogOut size={16} aria-hidden="true" />Salir</button>
           </div>
           {showDays && (
