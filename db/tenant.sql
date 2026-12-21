@@ -1,6 +1,9 @@
 -- SEN · tablas que solo tienen las cuentas de prueba (esquema prueba_<id>), además de db/schema.sql.
 -- Se aplica al crear cada cuenta y en cada build (scripts/migrate.mjs), con search_path fijado al esquema de la cuenta.
 -- Es idempotente. Los paquetes y sus módulos son los de la plataforma (public): aquí se ven como vistas de solo lectura.
+-- Ojo para migraciones futuras: estas vistas dependen de public.plans y public.plan_modules. Agregar columnas allá
+-- no estorba (el build vuelve a crear las vistas), pero quitar o cambiar el tipo de una columna exige primero
+-- borrar las vistas en cada esquema prueba_<id> y volver a crearlas.
 
 create or replace view plans as select * from public.plans;
 create or replace view plan_modules as select * from public.plan_modules;

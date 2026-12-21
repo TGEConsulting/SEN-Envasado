@@ -2,7 +2,11 @@
 -- NO se aplica en el build. Aplicar a mano, una vez, después de 2026-12-13_superadmin_paquetes.sql:
 --   DATABASE_URL=... node scripts/migrate.mjs db/migrations/2026-12-18_altas_prueba.sql
 -- Es idempotente. Mientras no se aplique, la página de alta responde que la prueba aún no está disponible
--- y la instalación funciona como antes.
+-- y la instalación funciona como antes. El código del PR funciona con o sin esta migración, así que el orden
+-- (migración antes o después de publicar) no importa.
+-- Solo crea tablas nuevas y vacías: no reescribe ni bloquea tablas con datos. Las llaves foráneas a users y plans
+-- toman un candado breve sobre esas tablas (pocas filas). Respaldo antes: rama de Neon desde main.
+-- Vuelta atrás: db/migrations/2026-12-18_altas_prueba.down.sql (borra las altas de prueba; ver ahí).
 --
 -- Cómo queda: estas tablas viven en la instalación principal (esquema public) y solo las lee el superadmin.
 -- Cada alta verificada recibe su propio esquema prueba_<id> con las tablas de la app (db/schema.sql + db/tenant.sql),
@@ -41,6 +45,7 @@ create table if not exists trial_signups (
   stripe_customer_id text unique
 );
 create index if not exists trial_signups_created_idx on trial_signups (created_at desc);
+create index if not exists trial_signups_plan_idx on trial_signups (plan_code);
 
 -- Directorio de correos de las cuentas de prueba (el dueño y los usuarios que él invite): al iniciar sesión
 -- dice en qué cuenta buscar. Un correo vive en una sola cuenta de SEN.
@@ -61,3 +66,4 @@ create table if not exists signup_attempts (
 );
 create index if not exists signup_attempts_ip_idx on signup_attempts (ip, at);
 create index if not exists signup_attempts_email_idx on signup_attempts (email, at);
+create index if not exists signup_attempts_at_idx on signup_attempts (at);

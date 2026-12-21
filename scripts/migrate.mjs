@@ -27,9 +27,17 @@ if (!process.argv[2]) {
     ];
     const tenants = (await sql`select tenant_schema from trial_signups where tenant_schema is not null order by id`)
       .map((r) => r.tenant_schema).filter((t) => /^prueba_[1-9][0-9]{0,9}$/.test(t));
+    // Cada cuenta en su propia transacción. Si una falla se avisa en el log y se sigue: una cuenta de prueba
+    // dañada no debe impedir publicar la instalación principal.
+    let ok = 0;
     for (const t of tenants) {
-      await sql.transaction([sql`select set_config('search_path', ${t}, true)`, ...tenantStmts.map((s) => sql.query(s))]);
+      try {
+        await sql.transaction([sql`select set_config('search_path', ${t}, true)`, ...tenantStmts.map((s) => sql.query(s))]);
+        ok++;
+      } catch (e) {
+        console.error(`[migrate] No se pudo poner al día la cuenta de prueba ${t}:`, e?.message ?? e);
+      }
     }
-    if (tenants.length) console.log(`[migrate] ${tenants.length} cuentas de prueba al día.`);
+    if (tenants.length) console.log(`[migrate] ${ok} de ${tenants.length} cuentas de prueba al día.`);
   }
 }
