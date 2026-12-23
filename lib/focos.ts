@@ -40,9 +40,14 @@ export async function loadFocos(db: Db, day: string): Promise<Focos> {
 
   // Máquinas por batch
   const sinCaptura: string[] = [];
+  const sinBatches: string[] = [];
   for (const m of ["Tecnovac", "Termo MK", "Embolsado", "Polar"] as const) {
     const mm = S.machines[m];
-    if (!mm.hasRows) { if (mm.prog.qty > 0) sinCaptura.push(m); continue; }
+    if (!mm.hasRows) {
+      if (mm.prog.qty > 0) (mm.real != null && mm.real > 0 ? sinBatches : sinCaptura).push(m);
+      if (mm.ratio != null && mm.ratio < 0.98) out.push({ st: sem(mm.ratio), tag: m, h: `Cumplimiento ${pct(mm.ratio)}`, m: `${n0(mm.real ?? 0)} de ${n0(mm.prog.qty)} pzs del programa.` });
+      continue;
+    }
     const r = mm.ratio;
     if (r != null && r < 0.98) out.push({ st: sem(r), tag: m, h: `Cumplimiento ${pct(r)}`, m: `${n0(mm.real ?? 0)} de ${n0(mm.prog.qty)} pzs del programa.` });
     const x = mm.c.raw;
@@ -51,7 +56,8 @@ export async function loadFocos(db: Db, day: string): Promise<Focos> {
     if (x.tg && isFinite(x.avgPeso) && x.avgPeso / x.tg - 1 > 0.05) out.push({ st: A, tag: m, h: `Sobrepeso +${((x.avgPeso / x.tg - 1) * 100).toFixed(1)}%`, m: `${(x.avgPeso * 1000).toFixed(0)} g por pieza contra ${Math.round(x.tg * 1000)} g.` });
     for (const w of mm.c.warns.filter((w) => w.s === R || w.s === A).slice(0, 1)) out.push({ st: w.s, tag: m, h: w.h.replace(/:$/, ""), m: w.m });
   }
-  if (sinCaptura.length) out.push({ st: N, tag: "Captura", h: `Sin captura: ${sinCaptura.join(", ")}`, m: "Tienen programa de empaque pero no hay batches capturados." });
+  if (sinBatches.length) out.push({ st: N, tag: "Captura", h: `Sin batches: ${sinBatches.join(", ")}`, m: "Hay real del día pero no batches capturados; rendimiento y tiempos no se pueden evaluar." });
+  if (sinCaptura.length) out.push({ st: N, tag: "Captura", h: `Sin captura: ${sinCaptura.join(", ")}`, m: "Tienen programa de empaque pero no hay real ni batches capturados." });
 
   const nR = out.filter((a) => a.st === R).length, nA = out.filter((a) => a.st === A).length;
   const hasData = S.hasDeliv || S.mvDone.length > 0 || Object.values(S.machines).some((m) => m.hasRows);
