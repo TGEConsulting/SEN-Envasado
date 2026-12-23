@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import type { Mensual } from "@/lib/mensual";
+import { Cargando, ErrorCarga } from "./Estados";
 
 export default function TableroMensual({ day }: { day: string }) {
   const [d, setD] = useState<Mensual | null>(null);
   const [err, setErr] = useState("");
+  const [intento, setIntento] = useState(0);
   useEffect(() => {
     let off = false;
     setD(null);
@@ -16,51 +18,51 @@ export default function TableroMensual({ day }: { day: string }) {
       setErr(""); setD(await r.json());
     })();
     return () => { off = true; };
-  }, [day]);
+  }, [intento, day]);
 
-  if (err) return <div role="alert" style={{ padding: 12, borderRadius: 10, background: "#fde3e8", color: "#9a0022" }}>{err}</div>;
-  if (!d) return <div className="muted">Cargando…</div>;
+  if (err) return <ErrorCarga mensaje={err} onReintentar={() => { setErr(""); setIntento((n) => n + 1); }} />;
+  if (!d) return <Cargando tarjetas={3} />;
   const grid = `minmax(140px,1.4fr) repeat(${d.labels.length},1fr)`;
 
   return (
     <>
       <div>
-        <div style={{ fontSize: 12, marginBottom: 6, fontWeight: 600, color: "#0b6a9a", textTransform: "capitalize" }}>{d.title} · {d.range}</div>
-        <h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.05, color: "#0d4884" }}>Tablero mensual</h1>
+        <div className="text-12 mb-6 fw-600 c-primary capitalize">{d.title} · {d.range}</div>
+        <h1 className="m-0 text-44 lh-1_05 c-primary">Tablero mensual</h1>
       </div>
       <div className="grid-auto">
         {d.cards.map((c) => (
-          <div key={c.title} className="blueprint" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+          <div key={c.title} className="blueprint p-18 flex flex-col gap-12">
+            <div className="flex justify-between items-center gap-8">
               <span className="card-title">{c.title}</span>
               <span className="chip" style={{ background: c.st.t, color: c.st.i }}><span className="dot" style={{ background: c.st.c }} />{c.st.l}</span>
             </div>
             <div>
-              <div style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 56, lineHeight: 1 }}>{c.big}</div>
-              <div className="muted" style={{ fontSize: 13, fontWeight: 500 }}>{c.bigLabel}</div>
+              <div className="font-heading fw-700 text-56 lh-1">{c.big}</div>
+              <div className="muted text-13 fw-500">{c.bigLabel}</div>
             </div>
             <div>{c.lines.map((l) => (
-              <div key={l.a} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 14, padding: "6px 0", borderTop: "1px solid #e3eaf2" }}>
-                <span className="muted">{l.a}</span><strong style={{ fontWeight: 600 }}>{l.b}</strong></div>))}</div>
-            <div className="muted" style={{ fontSize: 12 }}>{c.foot}</div>
+              <div key={l.a} className="flex justify-between gap-12 text-14 p-6-0 border-t-1-border">
+                <span className="muted">{l.a}</span><strong className="fw-600">{l.b}</strong></div>))}</div>
+            <div className="muted text-12">{c.foot}</div>
           </div>
         ))}
       </div>
-      <div className="blueprint" style={{ padding: 16, overflowX: "auto" }}>
-        <div style={{ minWidth: 460, display: "flex", flexDirection: "column" }}>
-          <div className="card-title" style={{ fontSize: 19, marginBottom: 8 }}>Jornadas con registro</div>
-          <div className="muted" style={{ display: "grid", gridTemplateColumns: grid, gap: 6, paddingBottom: 8, fontSize: 12, fontWeight: 600 }}>
-            <span />{d.labels.map((l) => <span key={l} style={{ textAlign: "center" }}>{l}</span>)}
+      <div className="blueprint p-16 overflow-x-auto">
+        <div className="min-w-460 flex flex-col">
+          <div className="card-title text-19 mb-8">Jornadas con registro</div>
+          <div className="muted grid gap-6 pb-8 text-12 fw-600" style={{ gridTemplateColumns: grid }}>
+            <span />{d.labels.map((l) => <span key={l} className="text-center">{l}</span>)}
           </div>
           {d.trend.map((r) => (
-            <div key={r.group + r.label} style={{ display: "grid", gridTemplateColumns: grid, gap: 6, alignItems: "center", padding: "4px 0", borderTop: "1px solid #e3eaf2" }}>
-              <span style={{ fontSize: 14 }}><span style={{ display: "block", fontSize: 11, fontWeight: 600, color: "#0d4884" }}>{r.group}</span>{r.label}</span>
-              {r.cells.map((c, i) => <span key={i} style={{ textAlign: "center", padding: "8px 0", fontSize: 14, fontWeight: 600, background: c.bg, color: c.ink }}>{c.t}</span>)}
+            <div key={r.group + r.label} className="grid gap-6 items-center p-4-0 border-t-1-border" style={{ gridTemplateColumns: grid }}>
+              <span className="text-14"><span className="block text-12 fw-600 c-primary">{r.group}</span>{r.label}</span>
+              {r.cells.map((c, i) => <span key={i} className="text-center p-8-0 text-14 fw-600" style={{ background: c.bg, color: c.ink }}>{c.t}</span>)}
             </div>
           ))}
         </div>
       </div>
-      <div className="muted" style={{ fontSize: 12 }}>{d.note}</div>
+      <div className="muted text-12">{d.note}</div>
     </>
   );
 }

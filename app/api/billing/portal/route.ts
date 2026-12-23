@@ -13,6 +13,6 @@ export async function POST(req: Request) {
   const billing = await loadBilling(sql());
   if (!billing?.customerId) return fail("Todavía no hay un pago registrado.", 409);
   const base = (process.env.APP_URL || new URL(req.url).origin).replace(/\/$/, "");
-  const portal = await stripe().billingPortal.sessions.create({ customer: billing.customerId, return_url: `${base}/app` });
+  const portal = await stripe().billingPortal.sessions.create({ customer: billing.customerId, return_url: `${base}/app/suscripcion` });
   return NextResponse.json({ url: portal.url });
 }
