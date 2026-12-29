@@ -25,11 +25,11 @@ export const isModule = (m: unknown): m is ModuleId => typeof m === "string" && 
 // Siempre encendidos: sin ellos el cliente no puede administrar su propia instalación.
 export const CORE_MODULES: ModuleId[] = ["usuarios", "configuracion"];
 
-// Pestaña → módulo que la habilita. "plat" (panel de plataforma) es solo del superadmin.
+// Pestaña → módulo que la habilita. El panel de plataforma ya no es una pestaña: vive en /superadmin.
 export const TAB_MODULE: Record<TabId, ModuleId | null> = {
   tablero: "tablero", ent: "envasado", ter: "envasado", mol: "envasado", mk: "envasado", embo: "envasado", vac: "envasado",
   cap: "captura", datos: "datos", focos: "focos", tend: "tendencia", rep: "reportes", bit: "bitacora",
-  config: "configuracion", users: "usuarios", pago: null, plat: null,
+  config: "configuracion", users: "usuarios", pago: null,
 };
 
 export const BLOCKED_MSG = "Esta sección no está incluida en el paquete contratado.";

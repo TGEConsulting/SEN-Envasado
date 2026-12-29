@@ -52,9 +52,9 @@ export async function authorizeSuperadmin(): Promise<Session | NextResponse> {
   return s.superadmin ? s : fail("No autorizado.", 403);
 }
 
-// Pestañas que ve una sesión: las de su rol que estén en el paquete; el superadmin ve todas más la de Plataforma.
+// Pestañas que ve una sesión: las de su rol que estén en el paquete; el superadmin ve todas las de su rol (la Plataforma está en /superadmin).
 export function allowedTabs(s: Session, enabled: ModuleId[]): TabId[] {
   const base = ROLES[s.role];
-  if (s.superadmin) return [...base, "plat"];
+  if (s.superadmin) return [...base];
   return base.filter((t) => { const m = TAB_MODULE[t]; return !m || enabled.includes(m); });
 }
