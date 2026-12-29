@@ -22,16 +22,15 @@ import Bitacora from "./Bitacora";
 import Reportes from "./Reportes";
 import Focos from "./Focos";
 import Tendencia from "./Tendencia";
-import Plataforma from "./Plataforma";
 import Suscripcion from "./Suscripcion";
 import { Cargando } from "./Estados";
 
-const ORDER = ["tablero", "focos", "tend", "env", "ent", "cap", "datos", "rep", "bit", "config", "users", "pago", "plat"] as const;
-const GROUP: Record<string, number> = { tablero: 1, focos: 1, tend: 1, env: 2, ent: 2, cap: 3, datos: 3, rep: 3, bit: 3, config: 3, users: 3, pago: 4, plat: 4 };
+const ORDER = ["tablero", "focos", "tend", "env", "ent", "cap", "datos", "rep", "bit", "config", "users", "pago"] as const;
+const GROUP: Record<string, number> = { tablero: 1, focos: 1, tend: 1, env: 2, ent: 2, cap: 3, datos: 3, rep: 3, bit: 3, config: 3, users: 3, pago: 4 };
 const MODES: Mode[] = ["dia", "mes", "dash"];
 const ICON: Record<string, LucideIcon> = {
   tablero: LayoutDashboard, focos: Target, tend: TrendingUp, env: Factory, ent: Truck, cap: ClipboardPen, datos: Database,
-  rep: FileText, bit: History, config: Settings, users: UsersIcon, pago: CreditCard, plat: Building2,
+  rep: FileText, bit: History, config: Settings, users: UsersIcon, pago: CreditCard,
 };
 
 // allowed: pestañas que el servidor ya filtró por rol y por paquete (las rutas de la API vuelven a revisarlo).
@@ -124,6 +123,9 @@ export default function Shell({ role, meId, allowed, superadmin, planName, canIm
             </span>
             <span className="tag">{superadmin ? "Superadmin · plataforma" : ROLE_LABEL[role]}</span>
             {planName && <span className="tag tag-plan">Paquete {planName}</span>}
+            {superadmin && !demo && (
+              <Link href="/superadmin" className="btn btn-secondary btn-sm"><Building2 size={16} aria-hidden="true" />Panel maestro</Link>
+            )}
             {demo === "lanzar" && (
               <details className="demo-menu">
                 <summary className="btn btn-secondary btn-sm"><Presentation size={16} aria-hidden="true" />Empresa de prueba<ChevronDown size={14} aria-hidden="true" /></summary>
@@ -203,8 +205,6 @@ export default function Shell({ role, meId, allowed, superadmin, planName, canIm
             <Users meId={meId} superadmin={superadmin} />
           ) : tab === "pago" ? (
             <Suscripcion />
-          ) : tab === "plat" ? (
-            <Plataforma />
           ) : (
             <div className="blueprint pad-28">
               <div className="kicker">Pendiente</div>

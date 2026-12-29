@@ -5,7 +5,7 @@ export const SLUG: Record<TabId, string> = {
   tablero: "", focos: "focos", tend: "tendencia", ent: "entregas-pt",
   ter: "envasado/multivac", mol: "envasado/tecnovac", mk: "envasado/termo-mk", embo: "envasado/embolsado", vac: "envasado/polar",
   cap: "captura", datos: "datos", rep: "reportes", bit: "bitacora", config: "configuracion",
-  users: "usuarios", pago: "suscripcion", plat: "plataforma",
+  users: "usuarios", pago: "suscripcion",
 };
 
 const TABS = Object.keys(SLUG) as TabId[];
