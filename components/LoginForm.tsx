@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check, Dot } from "lucide-react";
 
-type Mode = "signin" | "activate";
+type Mode = "signin" | "activate" | "forgot";
 type Step = "email" | "code" | "pass";
 
 async function post(url: string, data: unknown) {
@@ -54,6 +54,17 @@ export default function LoginForm() {
     r.ok ? go() : setErr(r.j.error ?? "No se pudo crear la cuenta.");
   });
 
+  const sendReset = () => run(async () => {
+    const r = await post("/api/auth/forgot", { email });
+    if (!r.ok) return setErr(r.j.error ?? "No se pudo enviar el código.");
+    setDevCode(r.j.devCode); setCode(""); setPw(""); setPw2(""); setStep("code");
+  });
+  const reset = () => run(async () => {
+    if (pw !== pw2) return setErr("Las contraseñas no coinciden.");
+    const r = await post("/api/auth/reset", { email, code, password: pw });
+    r.ok ? go() : setErr(r.j.error ?? "No se pudo restablecer la contraseña.");
+  });
+
   const Err = () => err ? <div role="alert" className="p-12 text-14 bg-danger-soft c-danger rounded-10">{err}</div> : null;
   const tabBtn = (m: Mode, text: string) => (
     <button type="button" onClick={() => switchMode(m)} aria-pressed={mode === m}
@@ -86,6 +97,9 @@ export default function LoginForm() {
               </div>
               <Err />
               <button className="btn btn-primary w-full" disabled={busy} onClick={signin} type="submit">Entrar</button>
+              <div className="muted text-14">
+                <a href="#" onClick={(e) => { e.preventDefault(); switchMode("forgot"); }} className="fw-600">Olvidé mi contraseña</a>
+              </div>
               <div className="muted text-14">
                 ¿Recibiste una invitación y aún no tienes contraseña?{" "}
                 <a href="#" onClick={(e) => { e.preventDefault(); switchMode("activate"); }} className="fw-600">Activa tu cuenta</a>
@@ -145,6 +159,54 @@ export default function LoginForm() {
               </div>
               <Err />
               <button className="btn btn-primary w-full" disabled={busy} onClick={create} type="submit">Crear cuenta y entrar</button>
+            </>)}
+            {mode === "forgot" && step === "email" && (<>
+              <h1 className="login-title">Restablece tu contraseña</h1>
+              <p className="m-0">Escribe tu correo. Te enviaremos un código de 6 dígitos.</p>
+              <div className="flex flex-col gap-6">
+                <label htmlFor="em3" className="label-strong-14">Correo electrónico</label>
+                <input id="em3" className="input" type="email" autoComplete="username" placeholder="nombre@laquinta.mx" value={email} onChange={(e) => setEmail(e.target.value)} />
+              </div>
+              <Err />
+              <button className="btn btn-primary w-full" disabled={busy} onClick={sendReset} type="submit">Enviar código</button>
+              <div className="muted text-14"><a href="#" onClick={(e) => { e.preventDefault(); switchMode("signin"); }} className="fw-600">Volver a iniciar sesión</a></div>
+            </>)}
+
+            {mode === "forgot" && step !== "email" && (<>
+              <h1 className="login-title">Elige una contraseña nueva</h1>
+              <p className="m-0">Si <strong>{email}</strong> tiene cuenta, enviamos un código. Vale por 15 minutos.</p>
+              {devCode && (
+                <div className="border-2-dashed-text-subtle rounded-14 p-14 bg-primary-soft">
+                  <div className="muted text-12 fw-600">Solo desarrollo local: correo no configurado</div>
+                  <div className="font-heading fw-700 text-34 tracking-2em c-primary">{devCode}</div>
+                </div>
+              )}
+              <div className="flex flex-col gap-6">
+                <label htmlFor="cd2" className="label-strong-14">Código</label>
+                <input id="cd2" className="input text-24 tracking-3em text-center" inputMode="numeric" maxLength={6} placeholder="000000" autoComplete="one-time-code"
+ value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+              </div>
+              <div className="flex flex-col gap-6">
+                <label htmlFor="r1" className="label-strong-14">Contraseña nueva</label>
+                <input id="r1" className="input" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
+              </div>
+              <div className="flex flex-col gap-6">
+                <label htmlFor="r2" className="label-strong-14">Repite la contraseña</label>
+                <input id="r2" className="input" type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
+              </div>
+              <div className="flex flex-col gap-4">
+                {rules(pw).map((r) => (
+                  <div key={r.t} className={r.ok ? "text-14 c-success flex items-center" : "text-14 c-text-muted flex items-center"}>
+                    {r.ok ? <Check size={16} aria-hidden="true" className="mr-4" /> : <Dot size={16} aria-hidden="true" className="mr-4" />}{r.t}<span className="sr-only">{r.ok ? " (cumple)" : " (falta)"}</span>
+                  </div>
+                ))}
+              </div>
+              <Err />
+              <button className="btn btn-primary w-full" disabled={busy || code.length !== 6} onClick={reset} type="submit">Guardar y entrar</button>
+              <div className="flex flex-wrap gap-10">
+                <button type="button" className="btn btn-secondary" disabled={busy} onClick={sendReset}>Reenviar código</button>
+                <button type="button" className="btn btn-secondary" onClick={() => { setStep("email"); setErr(""); }}>Usar otro correo</button>
+              </div>
             </>)}
           </form>
         </div>
